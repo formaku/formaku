@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.84 — 2026-12-24
+
 - The starter builds password reset links from `APP_URL`. Earlier the link used the `Host` header of the request, so behind a proxy that forwards any host name a stranger could have a reset link sent that pointed to their own domain.
 - The starter reads the address of its reverse proxy from `TRUSTED_PROXIES`, and the Compose stack trusts private networks by default. Earlier all visitors behind the proxy shared one address, so ten login attempts per minute blocked login for everybody, and session cookies were sent without the `Secure` flag. `X-Forwarded-Host` is not trusted.
 - Login, registration, password, portal and AI requests each have their own limit. Earlier they shared one counter.
