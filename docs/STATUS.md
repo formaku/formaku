@@ -116,6 +116,15 @@ The static project website and its bilingual documentation are maintained separa
 
 The pre-existing docs/commerce documents were preserved unchanged and remain outside this alpha implementation.
 
+## Alpha.84 verification — 2026-12-24
+
+- The [prerelease](https://github.com/formaku/formaku/releases/tag/v0.1.0-alpha.84) and [release workflow](https://github.com/formaku/formaku/actions/runs/51674687982) identify source commit `b53a292bf0ec94b920b4e4c61a1683ba21691bb2` and public image `ghcr.io/formaku/formaku@sha256:41a106e8eec2ca4891f7c5957b9a519629251b68e5e094a743bb5bcce4ea0831`.
+- The release hardens password resets, sessions, request limits, reverse proxy handling and portal notifications. Migrations, Composer requirements and panel sources are unchanged. The review covered the PHP backend. It did not cover the panel sources, the assistant adapter, the deployment scripts or image variants, and it is not a production security audit.
+- [CI for that commit on `main`](https://github.com/formaku/formaku/actions/runs/51673876638) passed 228 PHP tests on each of PHP 8.4 and 8.5 with PostgreSQL 17 and MySQL 8.4, the panel build with the Composer archive check, the deployment controller tests and the Compose stack. The browser job passed 81 tests with 6 skipped, and the agency acceptance spec.
+- The Composer archive built locally from the tagged commit is byte-identical to the published one, with SHA-256 `438dfba4aacb45b726bbf89f2ca67ee6a3bac515f426a7c0ad3956f5e3ecd034`. Before the tag was pushed, it passed the installation check with `--check-missing-chunk`, `--check-missing-table` and `--check-doctor-json`.
+- The image index was read from GHCR without credentials. Its SHA-256 equals the published digest. The image configuration names version `0.1.0-alpha.84` and the tagged commit.
+- The [manual Compose test](https://github.com/formaku/formaku/actions/runs/51675273447) ran from the tag with the released image pulled by digest. The installation check, `formaku:doctor` and the HTTP endpoints passed. The controller reported `verified`, `mismatch` after stopping the scheduler, and `verified` after restarting it. CI removed its test stack. The test did not place a reverse proxy in front of the stack.
+
 ## Alpha.83 verification — 2026-11-27
 
 - The [prerelease](https://github.com/formaku/formaku/releases/tag/v0.1.0-alpha.83) and [release workflow](https://github.com/formaku/formaku/actions/runs/45971454446) identify source commit `9bdd3d4092c268c0c1ef85d96088a99a6a29bbea` and public image `ghcr.io/formaku/formaku@sha256:a189e534d86c0358cf245f7d861cfcf16c97202364d6eeff30f5386d8c05ff4d`.
