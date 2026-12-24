@@ -19,7 +19,7 @@ Route::post('/login', function (Request $r) {
     }$r->session()->regenerate();
 
     return redirect()->intended(Auth::user()->role === 'client' ? '/portal' : '/formaku');
-})->middleware('throttle:10,1');
+})->middleware('throttle:10,1,login');
 Route::post('/logout', function (Request $r) {
     Auth::logout();
     $r->session()->invalidate();
@@ -42,25 +42,25 @@ Route::post('/register', function (Request $r) {
     $r->session()->regenerate();
 
     return redirect('/email/verify');
-})->middleware('throttle:5,1');
+})->middleware('throttle:5,1,register');
 Route::get('/email/verify', fn () => view('formaku::verify'))->middleware('auth')->name('verification.notice');
 Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $r) {
     $r->fulfill();
 
     return redirect('/portal');
-})->middleware(['auth', 'signed', 'throttle:6,1'])->name('verification.verify');
+})->middleware(['auth', 'signed', 'throttle:6,1,verify-email'])->name('verification.verify');
 Route::post('/email/verification-notification', function (Request $r) {
     $r->user()->sendEmailVerificationNotification();
 
     return back()->with('status', 'Wysłano wiadomość weryfikacyjną.');
-})->middleware(['auth', 'throttle:6,1'])->name('verification.send');
+})->middleware(['auth', 'throttle:6,1,send-verification'])->name('verification.send');
 Route::get('/forgot-password', fn () => view('formaku::password', ['reset' => false]))->name('password.request');
 Route::post('/forgot-password', function (Request $r) {
     $r->validate(['email' => 'required|email']);
     Password::sendResetLink($r->only('email'));
 
     return back()->with('status', 'Jeśli konto istnieje, wysłaliśmy instrukcję.');
-})->middleware('throttle:5,1')->name('password.email');
+})->middleware('throttle:5,1,forgot-password')->name('password.email');
 Route::get('/reset-password/{token}', fn (string $token) => view('formaku::password', ['reset' => true, 'token' => $token]))->name('password.reset');
 Route::post('/reset-password', function (Request $r) {
     $r->validate(['token' => 'required', 'email' => 'required|email', 'password' => 'required|confirmed|min:12']);
@@ -70,4 +70,4 @@ Route::post('/reset-password', function (Request $r) {
     });
 
     return $status === Password::PASSWORD_RESET ? redirect('/login') : back()->withErrors(['email' => __($status)]);
-})->middleware('throttle:5,1')->name('password.update');
+})->middleware('throttle:5,1,reset-password')->name('password.update');

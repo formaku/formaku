@@ -5,6 +5,7 @@ namespace Formaku\Cms\Jobs;
 use Formaku\Cms\Models\Collection;
 use Formaku\Cms\Models\Record;
 use Formaku\Cms\Services\PortalReplies;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,9 @@ class NotifyRecordOwner implements ShouldQueue
             $collection = $record ? Collection::find($record->collection_id) : null;
             $class = config('auth.providers.users.model');
             $owner = $collection?->kind === 'data' && $record->owner_id !== null ? $class::find($record->owner_id) : null;
-            if ($owner && filled($owner->email)) {
+            // An unconfirmed address may belong to somebody else than the person who registered it.
+            $confirmed = ! $owner instanceof MustVerifyEmail || $owner->hasVerifiedEmail();
+            if ($owner && $confirmed && filled($owner->email)) {
                 Mail::raw('Stan Twojego zgłoszenia został zaktualizowany. Sprawdź portal: '.url('/portal'), fn ($m) => $m->to($owner->email)->subject('Aktualizacja zgłoszenia — Formaku'));
             }
             DB::table('formaku_events')->where('id', $event->id)->update(['notified_at' => now()]);

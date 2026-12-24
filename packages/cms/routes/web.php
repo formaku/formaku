@@ -41,7 +41,7 @@ Route::middleware('web')->prefix(config('formaku.prefix'))->group(function(){
   Route::get('/media/{mediaId}/usage',[ApiController::class,'mediaUsage'])->whereNumber('mediaId');
   Route::patch('/media/{mediaId}',[ApiController::class,'updateMedia'])->whereNumber('mediaId');
   Route::get('/project',[ApiController::class,'export'])->middleware(Access::class.':build');Route::post('/project/import',[ApiController::class,'import'])->middleware(Access::class.':build');
-  Route::get('/ai',[IntegrationController::class,'tasks']);Route::post('/ai',[IntegrationController::class,'generate'])->middleware('throttle:10,1');Route::post('/ai/{task}/cancel',[IntegrationController::class,'cancel']);
+  Route::get('/ai',[IntegrationController::class,'tasks']);Route::post('/ai',[IntegrationController::class,'generate'])->middleware('throttle:10,1,formaku-ai');Route::post('/ai/{task}/cancel',[IntegrationController::class,'cancel']);
   Route::get('/releases',[IntegrationController::class,'releases'])->middleware(Access::class.':build');Route::post('/releases',[IntegrationController::class,'release'])->middleware(Access::class.':build');
   Route::post('/releases/{release}/refresh', [IntegrationController::class, 'refreshRelease'])->whereUuid('release')->middleware(Access::class.':build');
   Route::get('/deployments/receipt', [IntegrationController::class, 'deploymentReceipt'])->middleware(Access::class.':build');
@@ -54,7 +54,7 @@ if (config('formaku.public_routes')) {
         Route::get('/p/{slug}', [PublicController::class, 'page'])->name('formaku.public.page');
         Route::middleware('auth:'.config('formaku.guard'))->group(function () {
             Route::get('/portal', [PublicController::class, 'portal']);
-            Route::post('/portal/requests', [PublicController::class, 'submit'])->middleware('throttle:10,1');
+            Route::post('/portal/requests', [PublicController::class, 'submit'])->middleware('throttle:10,1,formaku-portal-request');
             Route::get('/portal/requests/{record}', [PublicController::class, 'request']);
             Route::get('/portal/requests/{record}/attachments/{attachment}', [PublicController::class, 'portalAttachment'])
                 ->whereNumber('attachment')->name('formaku.portal.attachment');
