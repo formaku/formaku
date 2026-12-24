@@ -94,9 +94,9 @@ onMounted(load);
 </script>
 
 <template>
-  <section v-if="!unavailable && (saved || error)" :aria-label='t("Wersje językowe")' class="card card-border mb-6 bg-base-100">
-    <div class="card-body gap-4">
-      <h2 class="card-title">{{ t("Wersje językowe") }}</h2>
+  <section v-if="!unavailable && (saved || error)" :aria-label='t("Wersje językowe")' class="panel-card">
+    <div class="flex flex-col gap-4 p-5">
+      <h2 class="font-semibold">{{ t("Wersje językowe") }}</h2>
       <p v-if="error" role="alert" class="alert alert-error">{{ t(errors[error]) }}</p>
       <button v-if="error === 'conflict'" type="button" class="btn self-start" :disabled="busy" @click="load">
         {{ t("Wczytaj zapisaną wersję") }}
@@ -110,7 +110,7 @@ onMounted(load);
         <p class="text-sm text-base-content/70">
           {{ t("Użyj tego samego klucza dla wszystkich wersji językowych strony. Wyczyść oba pola, aby usunąć powiązanie.") }}
         </p>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid gap-3">
           <label>
             <span class="field-label">{{ t("Język strony") }}</span>
             <input
@@ -135,7 +135,7 @@ onMounted(load);
             />
           </label>
         </div>
-        <button type="submit" class="btn" :disabled="busy || !dirty || error === 'conflict'">
+        <button type="submit" class="btn btn-sm" :disabled="busy || !dirty || error === 'conflict'">
           {{ t("Zapisz powiązanie") }}
         </button>
       </form>

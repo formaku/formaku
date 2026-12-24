@@ -97,7 +97,7 @@ onMounted(() => run(refresh));
 </script>
 
 <template>
-  <section class="card card-border bg-base-100 max-w-3xl">
+  <section class="card panel-card max-w-3xl">
     <div class="card-body gap-5">
       <div class="space-y-2">
         <h2 class="card-title">{{ t("Połącz własnego asystenta") }}</h2>
@@ -136,14 +136,14 @@ onMounted(() => run(refresh));
         </li>
         <li>
           <form class="space-y-3" @submit.prevent="pair">
-            <fieldset class="fieldset">
-              <legend class="fieldset-legend">{{ t("Kolekcja dostępna dla asystenta") }}</legend>
-              <select v-model="collectionId" class="select w-full sm:w-auto" :aria-label='t("Kolekcja dostępna dla asystenta")' required>
+            <label class="block">
+              <span class="field-label">{{ t("Kolekcja dostępna dla asystenta") }}</span>
+              <select v-model="collectionId" class="select w-full sm:w-80" required>
                 <option v-for="collection in settings.collections" :key="collection.id" :value="collection.id">
                   {{ collection.name }}
                 </option>
               </select>
-            </fieldset>
+            </label>
             <label v-if="settings.can_publish" class="label text-wrap text-base-content">
               <input v-model="canPublish" type="checkbox" class="checkbox checkbox-sm" />
               {{ t("Zezwól asystentowi na publikację na moje polecenie") }}

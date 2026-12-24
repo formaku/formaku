@@ -130,7 +130,7 @@ function rollback(id: ProjectId) {
 onMounted(() => run(list));
 </script>
 <template>
-  <section class="space-y-4 rounded-box border border-base-300 bg-base-100 p-5">
+  <section class="space-y-4 panel-card p-5">
     <h2 class="text-xl">{{ t("Pakiety wdrożeniowe") }}</h2>
     <form v-if="projectId" class="flex flex-wrap items-end gap-3" @submit.prevent="download">
       <label

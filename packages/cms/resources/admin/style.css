@@ -73,9 +73,48 @@
     }
   }
 }
+/* The panel has its own palette. Published pages and the customer portal keep the theme of the site. */
+.formaku-panel {
+  --color-base-200: #f1f4f1;
+  --color-base-300: #dde4de;
+  --color-base-content: #1a2420;
+  --color-secondary: #a24a2b;
+  --color-accent: #a24a2b;
+  --radius-box: 0.75rem;
+  --rail: #16382f;
+  --rail-content: #c9dad2;
+  --attention: #a24a2b;
+  --attention-soft: #f9ece4;
+}
+[data-theme="dark"] .formaku-panel {
+  --color-base-100: #1a211e;
+  --color-base-200: #121715;
+  --color-base-300: #2b3531;
+  --color-base-content: #e4ebe7;
+  --color-primary: #7cc7b0;
+  --color-primary-content: #0e1f1a;
+  --color-secondary: #e39a78;
+  --color-secondary-content: #2a130a;
+  --color-accent: #e39a78;
+  --color-accent-content: #2a130a;
+  --color-neutral: #2b3531;
+  --color-neutral-content: #e4ebe7;
+  --color-info: #7cc7b0;
+  --color-info-content: #0e1f1a;
+  --color-success: #7cc7b0;
+  --color-success-content: #0e1f1a;
+  --color-warning: #e3ac55;
+  --color-warning-content: #241a08;
+  --color-error: #f08d86;
+  --color-error-content: #2b0c0a;
+  --rail: #0d1412;
+  --attention: #e8a585;
+  --attention-soft: #3a241b;
+}
 body {
   font-family: Inter, system-ui, sans-serif;
   margin: 0;
+  min-height: 100dvh;
   background: var(--color-base-200);
   color: var(--color-base-content);
 }
@@ -109,6 +148,15 @@ button {
   gap: 3px;
   transform: skewY(-8deg);
 }
+/* Outside the layers, because the table header of daisyUI is too light for small text. */
+.formaku-panel .table thead {
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+}
+.panel-menu .brand-mark {
+  width: 24px;
+  height: 27px;
+  gap: 2px;
+}
 .brand-mark i {
   background: currentColor;
   border-radius: 2px;
@@ -123,19 +171,42 @@ button {
   grid-column: 1;
 }
 .ProseMirror {
-  min-height: 180px;
+  min-height: 9rem;
   outline: none;
-  padding: 1rem;
+  padding: 0.75rem 1rem;
 }
-.ProseMirror p {
-  margin: 0.6rem 0;
+.ProseMirror > :first-child {
+  margin-top: 0;
 }
-.ProseMirror h2 {
-  font-size: 1.5rem;
-}
-.ProseMirror ul {
-  list-style: disc;
-  margin-left: 1rem;
+:is(.ProseMirror, .text-block) {
+  :is(p, ul, ol, blockquote) {
+    margin: 0.6rem 0;
+  }
+  li > p {
+    margin: 0.2rem 0;
+  }
+  h2 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+  h3 {
+    margin: 1rem 0 0.4rem;
+    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+  ul {
+    list-style: disc;
+    padding-left: 1.4rem;
+  }
+  ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
+  }
+  blockquote {
+    border-left: 2px solid var(--color-primary);
+    padding-left: 1rem;
+  }
 }
 .prose h1 {
   font-size: 2.5rem;
@@ -168,8 +239,10 @@ button {
   color: var(--color-primary-content);
   border-radius: 0.5rem;
 }
-label {
-  display: block;
+@layer base {
+  label {
+    display: block;
+  }
 }
 .field-label {
   display: block;
@@ -210,5 +283,446 @@ label {
 @container (min-width: 39rem) {
   .block-layout-columns-3 > .block-layout-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* A plain daisyUI button has the color of the page behind it. Give it a surface and a border. The rule
+   shares the layer of .btn, so the button colors, hover and disabled states still override it. */
+@layer utilities {
+  @layer daisyui.l1.l2.l3 {
+    :where(.formaku-panel, .portal) .btn:not(.btn-outline, .btn-dash, .btn-ghost, .btn-soft) {
+      --btn-bg: var(--btn-color, var(--color-base-100));
+      --btn-border: var(--btn-color, color-mix(in oklab, var(--color-base-content) 22%, var(--color-base-100)));
+    }
+  }
+}
+
+@layer components {
+  .formaku-panel {
+    font-size: 0.9375rem;
+  }
+  .formaku-panel .modal-box,
+  .panel-card,
+  .page-preview {
+    border: 1px solid var(--color-base-300);
+  }
+  .panel-card {
+    border-radius: var(--radius-box);
+    background: var(--color-base-100);
+  }
+  .panel-card-title {
+    padding: 1rem 1.25rem 0.85rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  /* A legend in a card is a heading inside it. Floating takes it off the border of the fieldset. */
+  fieldset.panel-card > legend,
+  .formaku-panel .fieldset > .fieldset-legend {
+    float: left;
+    width: 100%;
+    padding-block: 0;
+  }
+  .field-required::after {
+    content: " *" / "";
+    color: var(--attention);
+  }
+
+  /* Menu */
+  .panel-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    display: flex;
+    width: min(18rem, 86vw);
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.25rem 0.75rem 1rem;
+    background: var(--rail);
+    color: var(--rail-content);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease-out, visibility 0.2s;
+  }
+  .panel-menu-open {
+    transform: none;
+    visibility: visible;
+    /* Visible from the first frame, so that focus can move to the menu when it opens. */
+    transition: transform 0.2s ease-out;
+  }
+  @media (width >= 64rem) {
+    .panel-menu {
+      width: 15.5rem;
+      transform: none;
+      visibility: visible;
+      transition: none;
+    }
+  }
+  .panel-menu :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+  .menu-heading {
+    margin: 1.25rem 0 0.35rem;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: color-mix(in oklab, var(--rail-content) 82%, var(--rail));
+  }
+  .menu-item {
+    display: flex;
+    width: 100%;
+    min-height: 2.375rem;
+    align-items: center;
+    gap: 0.7rem;
+    border-radius: var(--radius-field);
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+    text-align: left;
+    transition: background-color 0.15s, color 0.15s;
+
+    svg {
+      flex-shrink: 0;
+    }
+    &:hover {
+      background: rgb(255 255 255 / 0.08);
+      color: #fff;
+    }
+    &[aria-current="page"] {
+      background: rgb(255 255 255 / 0.15);
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+  .menu-icon {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: var(--radius-field);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.12);
+      color: #fff;
+    }
+  }
+  .menu-count {
+    margin-left: auto;
+    min-width: 1.4rem;
+    border-radius: 99px;
+    padding: 0.05rem 0.4rem;
+    background: #f0b799;
+    color: #35170b;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* States: the bars of the mark fill up as the record moves forward. */
+  .state-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+
+    svg {
+      flex-shrink: 0;
+      fill: currentColor;
+      color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+      transform: skewY(-8deg);
+    }
+    &[data-tone="live"] svg {
+      color: var(--color-primary);
+    }
+    &[data-tone="attention"] svg {
+      color: var(--attention, var(--color-secondary));
+    }
+  }
+  .tag,
+  .tag-attention {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 99px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .tag {
+    background: var(--color-base-200);
+    color: var(--color-base-content);
+  }
+  .tag-attention {
+    background: var(--attention-soft);
+    color: var(--attention);
+    font-weight: 500;
+  }
+  button:is(.tag, .tag-attention):hover {
+    text-decoration: underline;
+  }
+
+  /* Start screen */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 1.5rem;
+
+    > div {
+      padding-inline: 1rem;
+      border-left: 1px solid var(--color-base-300);
+    }
+    > div:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+    dt {
+      font-size: 0.8125rem;
+      color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+    }
+    dd {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  .recent-row {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 1.25rem;
+    text-align: left;
+
+    &:hover {
+      background: var(--color-base-200);
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .recent-row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+  }
+
+  /* Customer portal and sign-in */
+  .auth-card {
+    display: grid;
+    max-width: 26rem;
+    margin-inline: auto;
+    gap: 1.1rem;
+    padding: 1.75rem;
+  }
+  .portal-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 1.5rem;
+    border-top: 1px solid var(--color-base-300);
+    padding: 0.9rem 1.25rem;
+
+    &:hover {
+      background: var(--color-base-200);
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+  .portal-reply {
+    margin-top: 1.5rem;
+    border: 1px solid color-mix(in oklab, var(--color-primary) 35%, var(--color-base-100));
+    border-radius: var(--radius-box);
+    padding: 1rem 1.25rem;
+    background: color-mix(in oklab, var(--color-primary) 7%, var(--color-base-100));
+  }
+
+  /* Record editor */
+  .editor-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: -1rem -1rem 1.25rem;
+    border-bottom: 1px solid var(--color-base-300);
+    padding: 0.75rem 1rem;
+    background: var(--color-base-200);
+  }
+  .editor-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+  .page-preview {
+    display: flex;
+    order: -1;
+    height: 70dvh;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-box);
+    background: var(--color-base-100);
+  }
+  @media (width >= 64rem) {
+    .editor-bar {
+      margin: -2rem -2rem 1.5rem;
+      padding-inline: 2rem;
+    }
+  }
+  @media (width >= 75rem) {
+    .editor-grid:has(> aside) {
+      grid-template-columns: minmax(0, 1fr) 19rem;
+    }
+    .editor-grid.editor-grid-preview {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+
+      .page-preview {
+        position: sticky;
+        top: 5.5rem;
+        order: 0;
+        grid-row: 1 / span 2;
+        grid-column: 2;
+        height: calc(100dvh - 7rem);
+      }
+    }
+  }
+  .block-card {
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-box);
+    background: var(--color-base-100);
+  }
+  .block-card-target {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+  }
+  .block-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+  }
+  .block-grip {
+    display: none;
+    height: 2rem;
+    place-items: center;
+    cursor: grab;
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  }
+  @media (hover: hover) {
+    .block-grip {
+      display: grid;
+    }
+  }
+  .block-toggle {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 12rem;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2rem;
+    border-radius: var(--radius-field);
+    padding-inline: 0.4rem;
+    text-align: left;
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--color-base-200);
+    }
+    &[aria-expanded="false"] .block-chevron {
+      rotate: -90deg;
+    }
+  }
+  .block-tile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 0.15rem 0.65rem;
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-field);
+    padding: 0.7rem 0.8rem;
+    background: var(--color-base-100);
+    text-align: left;
+    transition: border-color 0.15s;
+
+    svg {
+      grid-row: span 2;
+      margin-top: 0.15rem;
+      color: var(--color-primary);
+    }
+    &:hover:not(:disabled) {
+      border-color: var(--color-primary);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* Uploads. The native input covers the area, so it takes clicks, keys and dropped files itself. */
+  .dropzone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border: 1px dashed color-mix(in oklab, var(--color-base-content) 40%, transparent);
+    border-radius: var(--radius-box);
+    padding: 1.1rem 1.25rem;
+    background: var(--color-base-100);
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    &:hover {
+      border-color: var(--color-primary);
+    }
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+    &:has(input:disabled) {
+      opacity: 0.6;
+    }
+  }
+
+  .toasts {
+    position: fixed;
+    inset: auto 1rem 1rem;
+    z-index: 50;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    pointer-events: none;
+
+    > * {
+      max-width: 36rem;
+      border-radius: var(--radius-box);
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

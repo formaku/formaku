@@ -253,7 +253,7 @@ async function runAction() {
 
 <template>
   <div class="min-w-0 space-y-6">
-    <section v-if="resource" class="card card-border bg-base-100" aria-labelledby="extension-resources-title">
+    <section v-if="resource" class="card panel-card" aria-labelledby="extension-resources-title">
       <div class="card-body min-w-0">
         <h2 id="extension-resources-title" class="card-title">{{ t("Zasoby") }}</h2>
         <label class="block">
@@ -324,7 +324,7 @@ async function runAction() {
 
     <section
       v-if="action && (!resource || resourceSettled)"
-      class="card card-border bg-base-100"
+      class="card panel-card"
       aria-labelledby="extension-actions-title"
     >
       <div class="card-body min-w-0">

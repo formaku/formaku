@@ -54,7 +54,7 @@ test("custom field and nested block survive saving and publication", async ({ pa
   await page.getByLabel("Typ bloku w układzie").selectOption("hero");
   await page.getByRole("button", { name: "Dodaj blok do układu" }).click();
   const childTitle = page.getByRole("article", { name: "Sekcja główna" })
-    .getByLabel("title", { exact: true });
+    .getByLabel("Nagłówek", { exact: true });
   await childTitle.fill("Potomek w układzie rozszerzenia");
 
   await page.getByRole("button", { name: "Zapisz szkic" }).click();

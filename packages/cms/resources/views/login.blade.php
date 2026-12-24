@@ -1,2 +1,26 @@
-@extends('formaku::layout')
-@section('content')<form method="post" action="/login" class="max-w-md mx-auto bg-base-100 p-8 rounded-xl border border-base-300">@csrf<p class="mono text-xs text-secondary">WITAJ W SWOIM WARSZTACIE</p><h1 class="text-3xl tracking-tight my-5">Zaloguj się</h1>@if($errors->any())<p role="alert" class="text-error mb-4">{{ $errors->first() }}</p>@endif<label class="mb-4"><span class="field-label">E-mail</span><input class="input w-full" name="email" type="email" autocomplete="username" required></label><label><span class="field-label">Hasło</span><input class="input w-full" name="password" type="password" autocomplete="current-password" required></label><button class="btn btn-primary w-full mt-6">Otwórz swoją przestrzeń →</button><a href="/forgot-password" class="block mt-5 text-sm">Nie pamiętam hasła</a>@if(config('formaku.registration'))<a href="/register" class="block mt-3 text-sm">Utwórz konto klienta</a>@endif</form>@endsection
+@extends('formaku::layout', ['title' => 'Zaloguj się'])
+
+@section('content')
+    <form method="post" action="/login" class="portal auth-card panel-card">
+        @csrf
+        <h1 class="text-2xl font-semibold tracking-tight">Zaloguj się</h1>
+        @if ($errors->any())
+            <p role="alert" class="text-error">{{ $errors->first() }}</p>
+        @endif
+        <label>
+            <span class="field-label">E-mail</span>
+            <input class="input w-full" name="email" type="email" autocomplete="username" value="{{ old('email') }}" required>
+        </label>
+        <label>
+            <span class="field-label">Hasło</span>
+            <input class="input w-full" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn btn-primary w-full">Otwórz swoją przestrzeń</button>
+        <div class="flex flex-wrap justify-between gap-x-6 gap-y-2 text-sm">
+            <a href="/forgot-password" class="link link-hover">Nie pamiętam hasła</a>
+            @if (config('formaku.registration'))
+                <a href="/register" class="link link-hover">Utwórz konto klienta</a>
+            @endif
+        </div>
+    </form>
+@endsection

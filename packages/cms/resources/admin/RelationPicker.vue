@@ -117,7 +117,7 @@ onBeforeUnmount(() => controller?.abort());
 <template>
   <div>
     <span :id="fieldId" class="field-label">
-      {{ label }}<span v-if="privateField" class="text-secondary"> {{ t("· wewnętrzne") }}</span>
+      {{ label }}<span v-if="privateField" class="text-base-content/70"> {{ t("· wewnętrzne") }}</span>
     </span>
     <div class="flex flex-wrap items-center gap-3">
       <button

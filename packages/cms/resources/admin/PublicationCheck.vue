@@ -51,19 +51,19 @@ async function check() {
 </script>
 
 <template>
-  <section class="card card-border mb-5 bg-base-100" :aria-label='t("Kontrola przed publikacją")'>
-    <div class="card-body gap-3">
-      <h2 class="card-title">{{ t("Kontrola przed publikacją") }}</h2>
-      <p v-if="dirty">{{ t("Zapisz zmiany, aby sprawdzić szkic.") }}</p>
-      <button type="button" class="btn btn-outline self-start" :disabled="dirty || loading" @click="check">
+  <section class="panel-card" :aria-label='t("Kontrola przed publikacją")'>
+    <div class="p-5">
+      <h2 class="font-semibold">{{ t("Kontrola przed publikacją") }}</h2>
+      <p v-if="dirty" class="mt-2 text-sm text-base-content/70">{{ t("Zapisz zmiany, aby sprawdzić szkic.") }}</p>
+      <button type="button" class="btn btn-sm mt-3" :disabled="dirty || loading" @click="check">
         {{ t("Sprawdź zapisany szkic") }}
       </button>
-      <div aria-live="polite">
-        <p v-if="loading">{{ t("Sprawdzanie szkicu…") }}</p>
-        <p v-else-if="failed" role="alert">{{ t("Nie udało się sprawdzić szkicu. Wczytaj bieżącą wersję i spróbuj ponownie.") }}</p>
+      <div aria-live="polite" class="text-sm">
+        <p v-if="loading" class="mt-3">{{ t("Sprawdzanie szkicu…") }}</p>
+        <p v-else-if="failed" role="alert" class="mt-3">{{ t("Nie udało się sprawdzić szkicu. Wczytaj bieżącą wersję i spróbuj ponownie.") }}</p>
         <template v-else-if="visibleReport">
-          <p v-if="visibleReport.checks.length === 0">{{ t("Kontrola nie wykryła problemów.") }}</p>
-          <ul v-else class="space-y-2">
+          <p v-if="visibleReport.checks.length === 0" class="mt-3">{{ t("Kontrola nie wykryła problemów.") }}</p>
+          <ul v-else class="mt-3 space-y-2">
             <li v-for="issue in visibleReport.checks" :key="issue.code"
               class="alert alert-soft" :class="issue.severity === 'error' ? 'alert-error' : 'alert-warning'">
               <span>

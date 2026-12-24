@@ -122,7 +122,7 @@ onMounted(load);
 </script>
 
 <template>
-  <section :aria-label='t("Menu i stopka")' class="card card-border bg-base-100">
+  <section :aria-label='t("Menu i stopka")' class="card panel-card">
     <div class="card-body gap-5">
       <div>
         <h2 class="card-title">{{ t("Menu i stopka") }}</h2>
@@ -143,7 +143,7 @@ onMounted(load);
 
       <form v-if="settings" class="space-y-5" @submit.prevent="save">
         <fieldset class="fieldset rounded-box border border-base-300 p-4" :disabled="busy">
-          <legend class="fieldset-legend">{{ t("Marka witryny") }}</legend>
+          <legend class="fieldset-legend text-sm">{{ t("Marka witryny") }}</legend>
           <label class="block">
             <span class="field-label">{{ t("Nazwa witryny") }}</span>
             <input v-model.trim="settings.brandName" class="input w-full" maxlength="80" placeholder="Formaku" />
@@ -153,22 +153,24 @@ onMounted(load);
             <MediaPicker mode="image" :selected-id="settings.brandLogoId" @select="settings.brandLogoId = $event ?? null" />
           </div>
         </fieldset>
-        <label class="block">
-          <span class="field-label">{{ t("Motyw witryny") }}</span>
-          <select v-model="settings.theme" class="select w-full sm:w-auto" :disabled="busy">
-            <option value="light">{{ t("Jasny") }}</option>
-            <option value="dark">{{ t("Ciemny") }}</option>
-            <option value="system">{{ t("Zgodny z systemem") }}</option>
-          </select>
-        </label>
-        <label class="block">
-          <span class="field-label">{{ t("Akcent kolorystyczny") }}</span>
-          <select v-model="settings.accent" class="select w-full sm:w-auto" :disabled="busy">
-            <option value="formaku">Formaku</option>
-            <option value="blue">{{ t("Niebieski") }}</option>
-            <option value="plum">{{ t("Śliwkowy") }}</option>
-          </select>
-        </label>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="block min-w-0">
+            <span class="field-label">{{ t("Motyw witryny") }}</span>
+            <select v-model="settings.theme" class="select w-full" :disabled="busy">
+              <option value="light">{{ t("Jasny") }}</option>
+              <option value="dark">{{ t("Ciemny") }}</option>
+              <option value="system">{{ t("Zgodny z systemem") }}</option>
+            </select>
+          </label>
+          <label class="block min-w-0">
+            <span class="field-label">{{ t("Akcent kolorystyczny") }}</span>
+            <select v-model="settings.accent" class="select w-full" :disabled="busy">
+              <option value="formaku">Formaku</option>
+              <option value="blue">{{ t("Niebieski") }}</option>
+              <option value="plum">{{ t("Śliwkowy") }}</option>
+            </select>
+          </label>
+        </div>
         <p class="text-sm text-base-content/70">{{ t("Użyj ścieżki, np. /p/kontakt, albo pełnego adresu HTTP lub HTTPS.") }}</p>
         <fieldset
           v-for="group in linkGroups"
@@ -176,14 +178,14 @@ onMounted(load);
           class="fieldset rounded-box border border-base-300 p-4"
           :disabled="busy"
         >
-          <legend class="fieldset-legend">{{ group.label }}</legend>
+          <legend class="fieldset-legend text-sm">{{ group.label }}</legend>
           <ol v-if="settings[group.key].length" class="space-y-3">
             <li
               v-for="(link, index) in settings[group.key]"
               :key="link.key"
-              class="space-y-2 border-b border-base-300 pb-3"
+              class="border-b border-base-300 pb-3 last:border-0 last:pb-0"
             >
-              <div class="grid gap-3 sm:grid-cols-2">
+              <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
                 <label class="block min-w-0">
                   <span class="field-label">{{ t("Etykieta linku") }} {{ index + 1 }}</span>
                   <input v-model.trim="link.label" class="input w-full" maxlength="100" required />
@@ -192,34 +194,34 @@ onMounted(load);
                   <span class="field-label">{{ t("Adres linku") }} {{ index + 1 }}</span>
                   <input v-model.trim="link.url" class="input w-full" maxlength="2048" required />
                 </label>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  class="btn btn-sm btn-square btn-ghost"
-                  :aria-label="t('Przesuń link {0} w górę', index + 1)"
-                  :disabled="index === 0"
-                  @click="move(settings[group.key], index, -1)"
-                >
-                  <ArrowUp :size="16" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-square btn-ghost"
-                  :aria-label="t('Przesuń link {0} w dół', index + 1)"
-                  :disabled="index === settings[group.key].length - 1"
-                  @click="move(settings[group.key], index, 1)"
-                >
-                  <ArrowDown :size="16" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-square btn-ghost"
-                  :aria-label="t('Usuń link {0}', index + 1)"
-                  @click="settings[group.key].splice(index, 1)"
-                >
-                  <Trash2 :size="16" aria-hidden="true" />
-                </button>
+                <div class="flex items-center gap-1 sm:h-10">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-square btn-ghost"
+                    :aria-label="t('Przesuń link {0} w górę', index + 1)"
+                    :disabled="index === 0"
+                    @click="move(settings[group.key], index, -1)"
+                  >
+                    <ArrowUp :size="16" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-square btn-ghost"
+                    :aria-label="t('Przesuń link {0} w dół', index + 1)"
+                    :disabled="index === settings[group.key].length - 1"
+                    @click="move(settings[group.key], index, 1)"
+                  >
+                    <ArrowDown :size="16" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-square btn-ghost"
+                    :aria-label="t('Usuń link {0}', index + 1)"
+                    @click="settings[group.key].splice(index, 1)"
+                  >
+                    <Trash2 :size="16" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </li>
           </ol>

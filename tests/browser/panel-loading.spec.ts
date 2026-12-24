@@ -40,7 +40,6 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
     } finally {
       held.resolve();
     }
-    await expect(page.getByRole("button", { name: "Releases", exact: true })).toBeVisible();
     await expect(page.getByText("All records")).toBeVisible();
     await expect(page.getByRole("status")).toHaveCount(0);
 
@@ -54,6 +53,10 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
       return now.length && !stayed ? [`${control.name}: ${control.top} px to ${now[0].top} px from the top`] : [];
     });
     expect(moved).toEqual([]);
+
+    // A phone keeps the menu behind a button.
+    if (viewport.width < 1024) await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("button", { name: "Releases", exact: true })).toBeVisible();
   });
 }
 

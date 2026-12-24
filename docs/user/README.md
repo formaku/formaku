@@ -10,11 +10,17 @@ Od wydania `0.1.0-alpha.82` panel pokazuje menu i pulpit, gdy wczyta Twoje kolek
 
 Od wersji `0.1.0-alpha.16` wybierz **Polski** lub **English** w polu języka w nagłówku panelu. Przeglądarka zapamięta wybór. Treści, nazwy kolekcji i własne etykiety pól zachowają swój język.
 
+**Przegląd** pokazuje ostatnio zmieniane rekordy i to, co czeka w kolekcjach: nowe zgłoszenia, nowsze szkice, strony nieopublikowane i zaplanowane. Trzy kreski przy rekordzie oznaczają jego postęp. Pierwsza to początek, trzy pełne to publikacja albo ostatni stan procesu. Kolor miedziany oznacza, że coś czeka na Ciebie.
+
+Naciśnij **⌘K** (w systemach Windows i Linux **Ctrl K**), aby znaleźć ekran, kolekcję albo rekord lub dodać nowy rekord. W edytorze **⌘S** lub **Ctrl S** zapisuje szkic. Ikona księżyca w nagłówku włącza ciemny motyw panelu, a przeglądarka zapamięta wybór. Motyw opublikowanej witryny ustawiasz osobno w **Ustawieniach**. Na telefonie menu otwiera przycisk w lewym górnym rogu.
+
 Wybierz kolekcję i dodaj rekord. Zapis tworzy nową rewizję. W treściach poprzednia publikacja pozostaje widoczna do użycia „Opublikuj treść”. Podgląd wymaga uprawnień panelu. Historia pozwala przywrócić rewizję do szkicu. Konflikt zapisu wymaga ponownego pobrania i porównania zmian.
 
 Przycisk **Dodaj rekord** i wybór kolekcji w podglądzie AI uwzględniają uprawnienia do tworzenia rekordu oraz do zapisu wszystkich pól wymaganych przez kolekcję.
 
 Od wersji `0.1.0-alpha.5` po zapisaniu szkicu wybierz **Pokaż podgląd**, aby zobaczyć stronę w panelu. Przełącz szerokość między komputerem (1280 px), tabletem (768 px) i telefonem (390 px). Podgląd korzysta z ostatniego zapisanego szkicu, w tym z jego metadanych SEO. Możesz go też otworzyć w nowej karcie.
+
+Nową sekcję strony wybierasz z kafelków **Dodaj sekcję**. Strzałka w nagłówku sekcji zwija ją, a **Zwiń wszystkie** ułatwia zmianę kolejności na długiej stronie. Przy nowej stronie panel proponuje adres URL na podstawie tytułu. Możesz go zmienić przed zapisem.
 
 ### Kontenery i kolumny
 
@@ -187,6 +193,12 @@ Wskaż pełny SHA zatwierdzonego commita z gałęzi `main`. „Zbuduj wydanie”
 Work: create and edit collection records; save a draft, inspect its preview and publish explicitly. Build: define stable field keys, relations and workflow transitions, then activate the configuration. AI produces proposals which can be applied as a new page draft. Under **Releases**, request a build, click **Refresh status** and open the matching GitHub Actions run for the image digest. Deployment is a separate workflow. Customer portal access is scoped to the signed-in owner.
 
 Starting with `0.1.0-alpha.82`, the panel shows its menu and dashboard once it has loaded your collections and permissions. Until then you see **Loading the panel…**. If **Could not load the panel** appears, click **Try again**. If the error returns, pass the message to your administrator.
+
+The **Overview** lists the records changed last and what waits in each collection: new requests, newer drafts, unpublished and scheduled pages. The three bars next to a record show its progress. One bar is the start, three full bars mean published or the last workflow state. Copper marks what waits for you.
+
+Press **⌘K** (**Ctrl K** on Windows and Linux) to find a screen, a collection or a record, or to add a new record. In the editor **⌘S** or **Ctrl S** saves the draft. The moon icon in the header turns on the dark theme of the panel, and the browser remembers it. The theme of the published site is a separate setting. On a phone the menu opens from the button in the top left corner.
+
+Choose a new page section from the **Add section** tiles. The arrow in a section header folds it, and **Collapse all** helps when you reorder a long page. For a new page the panel suggests the URL from the title. You can change it before saving.
 
 **Add record** and the collection picker in AI proposal review require permission to create records and edit all required fields in that collection.
 

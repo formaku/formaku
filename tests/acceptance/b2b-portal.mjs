@@ -108,7 +108,7 @@ try {
   await login(staff, setup.accounts.staff);
   await staff.goto(`${setup.prefix}?record=${id}`);
   await staff.getByLabel("Przypisany pracownik").selectOption(String(setup.accounts.staff.id));
-  await staff.getByRole("button", { name: `Zmień stan: ${setup.nextState}`, exact: true }).click();
+  await staff.locator(`button[data-state="${setup.nextState}"]`).click();
   await expect
     .poll(
       async () =>

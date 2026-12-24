@@ -85,6 +85,12 @@ onBeforeUnmount(() => controller?.abort());
 
 <template>
   <div class="flex flex-wrap items-center gap-2">
+    <img
+      v-if="props.selectedId && !isFilePicker"
+      :src="`${prefix}/media/${props.selectedId}`"
+      alt=""
+      class="mr-1 h-16 w-24 rounded-field border border-base-300 bg-base-200 object-cover"
+    />
     <button
       ref="trigger"
       type="button"

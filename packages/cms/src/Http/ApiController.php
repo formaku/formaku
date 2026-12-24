@@ -152,13 +152,7 @@ class ApiController
                 $query->where('published_title', 'like', '%'.$filters['search'].'%');
             }
         }
-        $label = $r->query('label', '');
-        if (is_string($label)) {
-            $label = trim($label, " \t\n\r\v\f");
-        }
-        if (! is_string($label) || ! mb_check_encoding($label, 'UTF-8') || str_contains($label, "\0") || mb_strlen($label, 'UTF-8') > 200) {
-            throw ValidationException::withMessages(['label' => 'The label filter must be text of up to 200 characters.']);
-        }
+        $label = $this->labelFilter($r);
         if ($label !== '') {
             $fields = array_keys($this->fieldAccess->readableData($collection, ['title' => null, 'name' => null], $user));
             $this->filterDraftLabel($query, $fields, $label);
@@ -171,6 +165,102 @@ class ApiController
         return $query->orderByDesc('id')->paginate(25)->appends($filters)->through(
             fn (Record $record) => $this->document($record, $collection, $user, $hidden),
         );
+    }
+
+    /**
+     * Counts per visible collection and the records changed last, for the start screen of the panel.
+     *
+     * @return array{collections: list<array<string, mixed>>, recent: list<array<string, mixed>>}
+     */
+    public function overview(Request $request): array
+    {
+        $user = $request->user();
+        $collections = $this->visibleCollections($user)->keyBy('id');
+        $records = fn (): Builder => app(CollectionAccess::class)->queryAcrossCollections($collections, $user);
+
+        $totals = $records()->toBase()->select('collection_id')->selectRaw('count(*) as total')
+            ->selectRaw('sum(case when published_id is null then 1 else 0 end) as unpublished')
+            ->selectRaw('sum(case when published_id is not null and draft_id <> published_id then 1 else 0 end) as changed')
+            ->selectRaw('sum(case when publish_at is not null then 1 else 0 end) as scheduled')
+            ->groupBy('collection_id')->get()->keyBy('collection_id');
+        $states = $records()->toBase()->select('collection_id', 'state')->selectRaw('count(*) as total')
+            ->groupBy('collection_id', 'state')->get()->groupBy('collection_id');
+
+        return [
+            'collections' => $collections->map(fn (Collection $collection) => [
+                'id' => $collection->id,
+                'total' => (int) ($totals[$collection->id]->total ?? 0),
+                'states' => (object) collect($states[$collection->id] ?? [])
+                    ->mapWithKeys(fn (object $row) => [$row->state => (int) $row->total])->all(),
+            ] + ($collection->kind === 'content' ? [
+                'unpublished' => (int) ($totals[$collection->id]->unpublished ?? 0),
+                'changed' => (int) ($totals[$collection->id]->changed ?? 0),
+                'scheduled' => (int) ($totals[$collection->id]->scheduled ?? 0),
+            ] : []))->values()->all(),
+            'recent' => $records()->with('draft:id,record_id,data')->latest('updated_at')->orderByDesc('id')->limit(8)->get()
+                ->map(fn (Record $record) => $this->recordSummary($record, $collections[$record->collection_id], $user))->all(),
+        ];
+    }
+
+    /**
+     * Records from every visible collection whose title or name contains the text.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function find(Request $request): array
+    {
+        $label = $this->labelFilter($request);
+        if ($label === '') {
+            return [];
+        }
+
+        $user = $request->user();
+        $found = [];
+        foreach ($this->visibleCollections($user) as $collection) {
+            $query = app(CollectionAccess::class)->query($collection, $user)->with('draft:id,record_id,data');
+            $fields = array_keys($this->fieldAccess->readableData($collection, ['title' => null, 'name' => null], $user));
+            $this->filterDraftLabel($query, $fields, $label);
+            foreach ($query->orderByDesc('id')->limit(5)->get() as $record) {
+                $found[] = $this->recordSummary($record, $collection, $user);
+            }
+            if (count($found) >= 20) {
+                break;
+            }
+        }
+
+        return array_slice($found, 0, 20);
+    }
+
+    /** @return array<string, mixed> */
+    private function recordSummary(Record $record, Collection $collection, object $user): array
+    {
+        $data = $this->fieldAccess->readableData($collection, $this->revisionData($record, $record->draft), $user);
+        $label = collect([$data['title'] ?? null, $data['name'] ?? null])
+            ->first(fn (mixed $value): bool => is_string($value) && trim($value) !== '');
+
+        return [
+            'id' => $record->id,
+            'collection_id' => $collection->id,
+            'label' => $label ?? '#'.$record->id,
+            'state' => $record->state,
+            'published_id' => $record->published_id,
+            'draft_id' => $record->draft_id,
+            'publish_at' => $record->publish_at,
+            'updated_at' => $record->updated_at,
+        ];
+    }
+
+    private function labelFilter(Request $request): string
+    {
+        $label = $request->query('label', '');
+        if (is_string($label)) {
+            $label = trim($label, " \t\n\r\v\f");
+        }
+        if (! is_string($label) || ! mb_check_encoding($label, 'UTF-8') || str_contains($label, "\0") || mb_strlen($label, 'UTF-8') > 200) {
+            throw ValidationException::withMessages(['label' => 'The label filter must be text of up to 200 characters.']);
+        }
+
+        return $label;
     }
 
     /** @param list<string> $fields */

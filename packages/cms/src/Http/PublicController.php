@@ -162,6 +162,7 @@ class PublicController
         return view('formaku::portal', [
             'records' => $records,
             'portalStates' => $states,
+            'portalWorkflow' => $collection->definition['states'] ?? [],
             'portalState' => $state,
             'portalRequestId' => $requestIdInput,
             'portalRequestIdInvalid' => $requestIdInvalid,
@@ -276,6 +277,7 @@ class PublicController
 
         return view('formaku::request', [
             'record' => $result,
+            'portalWorkflow' => $collection->definition['states'] ?? [],
             'sharedReply' => ($collection->definition['portal_reply'] ?? false) ? ($result['data']['customer_reply'] ?? null) : null,
             'portalFields' => $portalFields,
             'portalAttachments' => $portalAttachments,

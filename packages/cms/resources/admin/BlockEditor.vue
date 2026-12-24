@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { t } from "./locale";
-import { computed, ref, watch } from "vue";
-import { Copy, Move } from "lucide-vue-next";
+import { computed, inject, ref, watch, type ComputedRef } from "vue";
+import { Copy, Move, Trash2 } from "lucide-vue-next";
 import MediaPicker from "./MediaPicker.vue";
 import RichText from "./RichText.vue";
+import { blockIcon } from "./blockIcons";
 import {
   blockEditorKey,
   blockLabel,
@@ -27,6 +28,20 @@ const emit = defineEmits<{
   move: [path: BlockPath, trigger: EventTarget | null];
   remove: [path: BlockPath];
 }>();
+const textFields: Record<string, { key: string; label: string }[]> = {
+  hero: [
+    { key: "eyebrow", label: "Nadtytuł" },
+    { key: "title", label: "Nagłówek" },
+    { key: "text", label: "Tekst pod nagłówkiem" },
+  ],
+  cta: [
+    { key: "title", label: "Nagłówek" },
+    { key: "label", label: "Etykieta przycisku" },
+    { key: "url", label: "Adres odnośnika" },
+  ],
+};
+const publicCollections = inject<ComputedRef<{ id: number; name: string }[]>>("publicCollections");
+const cardsCollection = computed(() => Number(props.block.props?.collection_id) || null);
 const childType = ref("text");
 const metadata = computed(() => props.catalog.get(props.block.type));
 const isLayout = computed(() => isLayoutBlock(props.block.type, props.catalog));
@@ -61,12 +76,7 @@ function setBlockProp(key: string, value: unknown) {
 }
 
 function updateBlockInput(key: string, event: Event) {
-  const input = event.target as HTMLInputElement;
-  const value =
-    input.type === "number" && !Number.isNaN(input.valueAsNumber)
-      ? input.valueAsNumber
-      : input.value;
-  setBlockProp(key, value);
+  setBlockProp(key, (event.target as HTMLInputElement | HTMLTextAreaElement).value);
 }
 
 function customSettingValue(key: string): unknown {
@@ -145,6 +155,11 @@ function moveChild(index: number, offset: number) {
   emit("change");
 }
 
+function removeQuestion(index: number) {
+  props.block.props?.items.splice(index, 1);
+  emit("change");
+}
+
 function addQuestion() {
   const settings = blockSettings();
   settings.items ??= [];
@@ -157,6 +172,7 @@ function addQuestion() {
     <RichText
       v-if="block.type === 'text'"
       :model-value="block.props?.document"
+      :label="t('Tekst')"
       @update:model-value="setBlockProp('document', $event)"
     />
     <template v-else-if="block.type === 'columns' || block.type === 'container'">
@@ -216,15 +232,24 @@ function addQuestion() {
       ><div
         v-for="(item, i) in block.props?.items ?? []"
         :key="i"
-        class="space-y-2"
+        class="flex items-start gap-2 border-b border-base-300 pb-4"
       >
-        <label
-          ><span class="field-label">{{ t("Pytanie") }}</span
-          ><input class="input w-full" v-model="item.question" /></label
-        ><label
-          ><span class="field-label">{{ t("Odpowiedź") }}</span
-          ><textarea class="textarea w-full" v-model="item.answer" />
-        </label>
+        <div class="min-w-0 flex-1 space-y-2">
+          <label>
+            <span class="field-label">{{ t("Pytanie") }}</span>
+            <input v-model="item.question" class="input w-full" />
+          </label>
+          <label>
+            <span class="field-label">{{ t("Odpowiedź") }}</span>
+            <textarea v-model="item.answer" class="textarea field-sizing-content min-h-16 w-full"></textarea>
+          </label>
+        </div>
+        <button
+          type="button" class="btn btn-sm btn-square btn-ghost mt-5"
+          :aria-label="t('Usuń pytanie {0}', Number(i) + 1)" :title="t('Usuń pytanie {0}', Number(i) + 1)" @click="removeQuestion(Number(i))"
+        >
+          <Trash2 :size="15" aria-hidden="true" />
+        </button>
       </div>
       <button
         class="btn btn-sm"
@@ -234,21 +259,40 @@ function addQuestion() {
         {{ t("Dodaj pytanie") }}
       </button></template
     >
-    <template v-else-if="isBuiltInBlock(block.type)"
-      ><label
-        v-for="key in block.type === 'hero'
-          ? ['eyebrow', 'title', 'text']
-          : block.type === 'cards'
-            ? ['collection_id']
-            : ['title', 'label', 'url']"
-        :key="key"
-        ><span class="field-label">{{ key }}</span
-        ><input
-          class="input w-full"
-          :type="key.endsWith('_id') ? 'number' : 'text'"
+    <label v-else-if="block.type === 'cards'">
+      <span class="field-label">{{ t("Kolekcja z kartami") }}</span>
+      <select
+        class="select w-full"
+        :value="cardsCollection ?? ''"
+        @change="setBlockProp('collection_id', Number(($event.target as HTMLSelectElement).value) || undefined)"
+      >
+        <option value="">{{ t("Wybierz kolekcję") }}</option>
+        <option v-for="collection in publicCollections" :key="collection.id" :value="collection.id">
+          {{ collection.name }}
+        </option>
+        <option v-if="cardsCollection && !publicCollections?.some(({ id }) => id === cardsCollection)" :value="cardsCollection">
+          {{ t("Niedostępna kolekcja (#{0})", cardsCollection) }}
+        </option>
+      </select>
+    </label>
+    <template v-else-if="isBuiltInBlock(block.type)">
+      <label v-for="{ key, label } in textFields[block.type]" :key="key">
+        <span class="field-label">{{ t(label) }}</span>
+        <textarea
+          v-if="key === 'text'"
+          class="textarea field-sizing-content min-h-20 w-full"
           :value="block.props?.[key]"
-          @input.stop="updateBlockInput(key, $event)" /></label
-    ></template>
+          @input.stop="updateBlockInput(key, $event)"
+        ></textarea>
+        <input
+          v-else
+          class="input w-full"
+          type="text"
+          :value="block.props?.[key]"
+          @input.stop="updateBlockInput(key, $event)"
+        />
+      </label>
+    </template>
     <template v-else-if="metadata">
       <label v-for="field in metadata.schema" :key="field.key">
         <span class="field-label">{{ field.label }}</span>
@@ -310,43 +354,44 @@ function addQuestion() {
         v-for="(item, index) in Array.isArray(block.children) ? block.children : []"
         :key="blockEditorKey(item)"
         :aria-label="blockLabel(item.type, catalog)"
-        class="space-y-3 rounded-box border border-base-300 p-2 sm:p-3"
+        class="space-y-3 rounded-box border border-base-300 bg-base-200/60 p-3"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-sm font-semibold">
+          <span class="flex items-center gap-2 text-sm font-semibold">
+            <component :is="blockIcon(item.type)" :size="16" class="text-primary" aria-hidden="true" />
             {{ blockLabel(item.type, catalog) }}
           </span>
-          <div class="flex flex-wrap gap-1">
+          <div class="flex">
             <button
-              class="btn btn-xs"
+              class="btn btn-sm btn-square btn-ghost"
               type="button"
               :aria-label='t("Przesuń blok w górę")'
               :disabled="index === 0"
               @click="moveChild(index, -1)"
             >
-              ↑
+              <span aria-hidden="true">↑</span>
             </button>
             <button
-              class="btn btn-xs"
+              class="btn btn-sm btn-square btn-ghost"
               type="button"
               :aria-label='t("Przesuń blok w dół")'
               :disabled="index === (block.children?.length ?? 0) - 1"
               @click="moveChild(index, 1)"
             >
-              ↓
+              <span aria-hidden="true">↓</span>
             </button>
             <button
-              class="btn btn-xs"
+              class="btn btn-sm btn-square btn-ghost"
               type="button"
               :aria-label='t("Powiel blok")'
               :title='t("Powiel blok")'
               :disabled="!canAddChild"
               @click="duplicateChild(index)"
             >
-              <Copy :size="12" aria-hidden="true" />
+              <Copy :size="15" aria-hidden="true" />
             </button>
             <button
-              class="btn btn-xs"
+              class="btn btn-sm btn-square btn-ghost"
               type="button"
               :aria-label='t("Przenieś blok")'
               :title='t("Przenieś blok")'
@@ -354,15 +399,15 @@ function addQuestion() {
               :disabled="moveDisabled"
               @click="emit('move', [index], $event.currentTarget)"
             >
-              <Move :size="12" aria-hidden="true" />
+              <Move :size="15" aria-hidden="true" />
             </button>
             <button
-              class="btn btn-xs"
+              class="btn btn-sm btn-square btn-ghost"
               type="button"
               :aria-label='t("Usuń blok z układu")'
               @click="emit('remove', [index])"
             >
-              ×
+              <Trash2 :size="15" aria-hidden="true" />
             </button>
           </div>
         </div>

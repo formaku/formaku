@@ -61,7 +61,7 @@ onBeforeUnmount(() => controller?.abort());
 </script>
 
 <template>
-  <button ref="trigger" type="button" class="btn btn-sm btn-ghost mt-3" aria-haspopup="dialog" @click="open">
+  <button ref="trigger" type="button" class="btn btn-sm btn-ghost" aria-haspopup="dialog" @click="open">
     {{ t("Użycie pliku") }}
   </button>
   <Teleport to="body">

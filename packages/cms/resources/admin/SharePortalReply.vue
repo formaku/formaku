@@ -35,8 +35,8 @@ async function share() {
 </script>
 
 <template>
-  <div class="mt-4">
-    <button type="button" class="btn" :disabled="disabled || state === 'busy'" @click="share">
+  <div class="space-y-2 border-t border-base-300 pt-4 text-sm">
+    <button type="button" class="btn btn-sm h-auto min-h-8 py-1.5" :disabled="disabled || state === 'busy'" @click="share">
       {{ locale === "pl" ? "Udostępnij zapisaną odpowiedź klientowi" : "Share saved reply with customer" }}
     </button>
     <p v-if="state === 'done'" role="status">

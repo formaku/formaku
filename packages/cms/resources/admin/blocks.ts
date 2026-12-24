@@ -10,6 +10,17 @@ export const blockLabels = {
   columns: "Kolumny",
 } as const;
 
+export const blockDescriptions: Record<keyof typeof blockLabels, string> = {
+  hero: "Duży nagłówek na początek strony",
+  text: "Akapity, listy i śródtytuły",
+  cta: "Zachęta z przyciskiem",
+  image: "Zdjęcie z biblioteki z podpisem",
+  cards: "Kafelki stron z wybranej kolekcji",
+  faq: "Lista pytań z odpowiedziami",
+  container: "Wspólna ramka dla kilku bloków",
+  columns: "Bloki obok siebie",
+};
+
 export type Block = {
   uid?: string;
   type: string;
@@ -75,6 +86,19 @@ export function buildBlockCatalog(metadata: unknown, legacy: unknown): BlockCata
 
 export function blockLabel(type: string, catalog: BlockCatalog): string {
   return isBuiltInBlock(type) ? t(blockLabels[type]) : catalog.get(type)?.label ?? type;
+}
+
+type DocumentNode = { text?: string; content?: DocumentNode[] };
+function documentText(node?: DocumentNode | null): string {
+  return node?.text ?? (node?.content ?? []).map(documentText).filter(Boolean).join(" ");
+}
+
+/** The first text of a block. It identifies the block while its fields are folded away. */
+export function blockSummary(block: Block): string {
+  const { title, eyebrow, document, caption, items } = block.props ?? {};
+  const text = [title, eyebrow, documentText(document), caption, items?.[0]?.question]
+    .find((value) => typeof value === "string" && value.trim());
+  return text?.trim() ?? block.children?.map(blockSummary).find(Boolean) ?? "";
 }
 
 export const maxBlocksPerLevel = 100;

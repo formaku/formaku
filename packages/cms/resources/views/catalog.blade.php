@@ -1,2 +1,14 @@
 @extends('formaku::layout')
-@section('content')<p class="mono text-xs text-secondary mb-5">ZBUDOWANE Z FORMAKU</p><h1 class="text-5xl tracking-tight mb-10">Przestrzeń dla Twoich pomysłów.</h1><div class="grid md:grid-cols-2 gap-6">@foreach($items as $item)<a href="/p/{{ $item->published_slug }}" class="p-8 bg-base-100 border border-base-300 rounded-xl"><h2 class="text-2xl">{{ $item->published_title }}</h2><p class="mt-4 text-primary">Zobacz więcej →</p></a>@endforeach</div>{{ $items->links() }}@endsection
+
+@section('content')
+    <h1 class="mb-10 text-4xl font-semibold tracking-tight sm:text-5xl">Przestrzeń dla Twoich pomysłów.</h1>
+    <div class="grid gap-6 md:grid-cols-2">
+        @foreach ($items as $item)
+            <a href="/p/{{ $item->published_slug }}" class="panel-card p-8 hover:border-primary">
+                <h2 class="text-2xl wrap-anywhere">{{ $item->published_title }}</h2>
+                <p class="mt-4 text-primary">Zobacz więcej →</p>
+            </a>
+        @endforeach
+    </div>
+    <div class="mt-8">{{ $items->links() }}</div>
+@endsection

@@ -86,14 +86,14 @@ test("undo block removal restores the current draft across autosave", async ({
 
   await undo.click();
   await expect(layout.getByRole("article").nth(1)).toHaveAccessibleName("Kontener");
-  await expect(nested.getByLabel("title", headingField)).toHaveValue("Restored nested content");
+  await expect(nested.getByLabel("Nagłówek", headingField)).toHaveValue("Restored nested content");
   await layout.getByRole("button", removeRoot).click();
   await expect(roots).toHaveCount(2);
   await undo.click();
   await expect(roots).toHaveCount(3);
-  await expect(nested.getByLabel("title", headingField)).toHaveValue("Restored nested content");
+  await expect(nested.getByLabel("Nagłówek", headingField)).toHaveValue("Restored nested content");
   await expect(undo).toBeHidden();
-  await nested.getByLabel("title", headingField).fill("Edited after restore");
+  await nested.getByLabel("Nagłówek", headingField).fill("Edited after restore");
 
   const manualSave = nextSave();
   await page.getByRole("button", { name: "Zapisz szkic" }).click();
@@ -126,7 +126,7 @@ test("undo block removal restores the current draft across autosave", async ({
   await page.getByRole("row").filter({ hasText: title + " other" })
     .getByRole("button", { name: "Edytuj" }).click();
   await expect(undo).toBeHidden();
-  await expect(roots.first().getByLabel("title", headingField)).toHaveValue("Other draft");
+  await expect(roots.first().getByLabel("Nagłówek", headingField)).toHaveValue("Other draft");
 
   await page.context().clearCookies();
   await page.goto("/p/" + slug);

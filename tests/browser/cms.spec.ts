@@ -103,9 +103,9 @@ test("browser authoring and publication", async ({ page }, info) => {
     .getByLabel("Tytuł", { exact: true })
     .fill(draftTitle);
   await page.getByLabel("Adres URL", { exact: true }).fill(slug);
-  await page.getByRole("button", { name: "hero", exact: true }).click();
-  await page.getByLabel("title", { exact: true }).fill("Saved draft");
-  await page.getByRole("button", { name: "container", exact: true }).click();
+  await page.getByRole("button", { name: "Sekcja główna", exact: true }).click();
+  await page.getByLabel("Nagłówek", { exact: true }).fill("Saved draft");
+  await page.getByRole("button", { name: "Kontener", exact: true }).click();
   await page.getByLabel("Typ bloku w układzie").selectOption("image");
   await page.getByRole("button", { name: "Dodaj blok do układu" }).click();
   const chooseImage = page.getByRole("button", { name: /^(Wybierz|Zmień) obraz$/ });
@@ -196,7 +196,7 @@ test("browser authoring and publication", async ({ page }, info) => {
     .toHaveAttribute("href", /\/preview\?version=\d+$/);
   expect((await page.request.get("/p/" + slug)).status()).toBe(404);
 
-  await page.getByLabel("title", { exact: true }).fill("Browser publication");
+  await page.getByLabel("Nagłówek", { exact: true }).fill("Browser publication");
   await page.getByRole("button", { name: "Zapisz szkic" }).click();
   await expect(preview.getByRole("heading", { name: "Browser publication" })).toBeVisible();
   const publicationCheck = page.getByRole("region", { name: "Kontrola przed publikacją" });
@@ -214,7 +214,7 @@ test("browser authoring and publication", async ({ page }, info) => {
   await expect(draftRow.getByText("Opublikowano", { exact: true })).toBeVisible();
   await expect(draftRow.getByText("Nowszy szkic", { exact: true })).toHaveCount(0);
   await draftRow.getByRole("button", { name: "Edytuj", exact: true }).click();
-  await page.getByLabel("title", { exact: true }).fill("A newer saved draft");
+  await page.getByLabel("Nagłówek", { exact: true }).fill("A newer saved draft");
   await page.getByRole("button", { name: "Zapisz szkic" }).click();
   await expect(page.getByRole("status")).toContainText("Szkic zapisany");
   await page.getByRole("button", { name: "Wróć do listy", exact: true }).click();
@@ -484,11 +484,11 @@ test("nested blocks keep their order and responsive columns after saving", async
   await blockType.selectOption("hero");
   await add.click();
   await page.getByRole("article", { name: "Sekcja główna" })
-    .getByLabel("title", { exact: true }).fill("Second child");
+    .getByLabel("Nagłówek", { exact: true }).fill("Second child");
   await blockType.selectOption("cta");
   await add.click();
   const callToAction = page.getByRole("article", { name: "Wezwanie do działania" });
-  await callToAction.getByLabel("title", { exact: true }).fill("First child");
+  await callToAction.getByLabel("Nagłówek", { exact: true }).fill("First child");
   await callToAction.getByRole("button", { name: "Przesuń blok w górę" }).click();
   await blockType.selectOption("text");
   await add.click();
@@ -681,13 +681,13 @@ async function verifyPageTemplates(page: Page, suffix: string) {
   const addRecord = page.getByRole("button", { name: "Dodaj rekord" });
   const title = page.getByLabel("Tytuł", { exact: true });
   const slug = page.getByLabel("Adres URL", { exact: true });
-  const heroTitle = page.getByLabel("title", { exact: true });
+  const heroTitle = page.getByLabel("Nagłówek", { exact: true });
   const status = page.getByRole("status");
 
   await addRecord.click();
   await title.fill("Template source " + suffix);
   await slug.fill(originalSlug);
-  await page.getByRole("button", { name: "hero", exact: true }).click();
+  await page.getByRole("button", { name: "Sekcja główna", exact: true }).click();
   await heroTitle.fill("Original template section");
   await page.getByRole("button", { name: "Zapisz szkic" }).click();
   await expect(status).toContainText("Szkic zapisany");

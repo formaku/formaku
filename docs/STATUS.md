@@ -6,6 +6,8 @@ This is **0.1.0-alpha.84**. The remaining v1 work is listed below.
 
 - The panel draws its menu and dashboard once it has the user's collections and permissions, so its controls stay in place while it loads. A failed start shows the reason and a retry button.
 
+- One grouped panel menu, an overview with recent changes and waiting work per collection, search across screens and readable records (⌘K / Ctrl K), a dark panel theme, foldable page sections and a menu drawer on phones.
+
 - Agency B2B portals: build a quote-request portal from an editable template or an AI proposal, share a saved staff reply with the customer, check the portal and transfer versioned configurations between installations. The pilot comparison in the [benchmark](BENCHMARK.md) is still to be run with agencies.
 
 - Check a saved public draft before publication for image alt text, incomplete links, heading structure, a missing SEO description and unpublished language versions.

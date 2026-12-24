@@ -1,68 +1,87 @@
-@extends('formaku::layout')
+@extends('formaku::layout', ['title' => isset($previewFormUrl) ? 'Podgląd formularza zapytania' : 'Moje zgłoszenia'])
 
 @section('content')
-    <h1 class="text-4xl tracking-tight mb-8">{{ isset($previewFormUrl) ? 'Podgląd formularza zapytania' : 'Moje zgłoszenia' }}</h1>
+    @php
+        $filtered = ($portalRequestId ?? '') !== '' || ($portalState ?? '') !== '' || ($portalRequestIdInvalid ?? false);
+    @endphp
+    <div class="portal">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-3xl font-semibold tracking-tight">{{ isset($previewFormUrl) ? 'Podgląd formularza zapytania' : 'Moje zgłoszenia' }}</h1>
+        @unless (isset($previewFormUrl))
+            <div class="flex flex-wrap gap-2">
+                <a href="#portal-new-request" class="btn btn-primary lg:hidden">Nowe zgłoszenie</a>
+                @include('formaku::logout')
+            </div>
+        @endunless
+    </div>
     @if ($previewValidated ?? false)
         <p role="status" class="text-success mb-4">Próbne dane przeszły walidację.</p>
     @endif
     @if (session('status'))
-        <p role="status" class="text-success">{{ session('status') }}</p>
+        <p role="status" class="text-success mb-4">{{ session('status') }}</p>
     @endif
-    <div @class(['grid gap-8', 'md:grid-cols-2' => !isset($previewFormUrl)])>
+    <div @class(['grid items-start gap-6', 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' => !isset($previewFormUrl)])>
         @unless (isset($previewFormUrl))
-        <section>
-            <h2 class="text-xl mb-4">Historia zgłoszeń</h2>
-            <form method="get" action="{{ url('/portal') }}" class="mb-4 space-y-3" aria-label="Filtry historii zgłoszeń">
-                <div @class(['grid gap-3', 'sm:grid-cols-2' => ($portalStates ?? []) !== []])>
-                    <div>
-                        <label for="portal-request-id" class="field-label">Numer zgłoszenia</label>
-                        <input id="portal-request-id" name="request_id" type="text" inputmode="numeric" autocomplete="off"
-                            value="{{ $portalRequestId ?? '' }}"
-                            @class(['input w-full', 'input-error' => $portalRequestIdInvalid ?? false])
-                            @if ($portalRequestIdInvalid ?? false) aria-invalid="true" aria-describedby="portal-request-id-error" @endif>
-                        @if ($portalRequestIdInvalid ?? false)
-                            <p id="portal-request-id-error" class="mt-1 text-sm text-error">Wpisz prawidłowy numer zgłoszenia, np. 123.</p>
-                        @endif
+        <section class="panel-card overflow-hidden" aria-labelledby="portal-history-heading">
+            <h2 id="portal-history-heading" class="panel-card-title">Historia zgłoszeń</h2>
+            @if ($filtered || $records->total() > 0)
+            <form method="get" action="{{ url('/portal') }}" aria-label="Filtry historii zgłoszeń"
+                class="flex flex-wrap items-end gap-3 border-t border-base-300 bg-base-200/60 px-5 py-4">
+                <div class="min-w-44 flex-1">
+                    <label for="portal-request-id" class="field-label">Numer zgłoszenia</label>
+                    <input id="portal-request-id" name="request_id" type="text" inputmode="numeric" autocomplete="off"
+                        value="{{ $portalRequestId ?? '' }}"
+                        @class(['input w-full', 'input-error' => $portalRequestIdInvalid ?? false])
+                        @if ($portalRequestIdInvalid ?? false) aria-invalid="true" aria-describedby="portal-request-id-error" @endif>
+                </div>
+                @if (($portalStates ?? []) !== [])
+                    <div class="min-w-44 flex-1">
+                        <label for="portal-state" class="field-label">Stan zgłoszenia</label>
+                        <select id="portal-state" name="state" class="select w-full">
+                            <option value="">Wszystkie stany</option>
+                            @foreach ($portalStates as $state)
+                                <option value="{{ $state }}" @selected(($portalState ?? null) === $state)>{{ \Formaku\Cms\Services\StateLabels::label($state) }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                    @if (($portalStates ?? []) !== [])
-                        <div>
-                            <label for="portal-state" class="field-label">Stan zgłoszenia</label>
-                            <select id="portal-state" name="state" class="select w-full">
-                                <option value="">Wszystkie stany</option>
-                                @foreach ($portalStates as $state)
-                                    <option value="{{ $state }}" @selected(($portalState ?? null) === $state)>{{ $state }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endif
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <button type="submit" class="btn">Filtruj</button>
-                    @if (($portalRequestId ?? '') !== '' || ($portalState ?? '') !== '' || ($portalRequestIdInvalid ?? false))
-                        <a href="{{ url('/portal') }}" class="link">Wyczyść filtry</a>
-                    @endif
-                </div>
+                @endif
+                <button type="submit" class="btn">Filtruj</button>
+                @if ($portalRequestIdInvalid ?? false)
+                    <p id="portal-request-id-error" class="w-full text-sm text-error">Wpisz prawidłowy numer zgłoszenia, np. 123.</p>
+                @endif
+                @if ($filtered)
+                    <a href="{{ url('/portal') }}" class="link w-full text-sm">Wyczyść filtry</a>
+                @endif
             </form>
+            @endif
             @forelse ($records as $record)
-                <a class="block p-5 bg-base-100 border border-base-300 rounded-lg mb-3" href="/portal/requests/{{ $record->id }}">
-                    <span class="flex flex-wrap items-center gap-2">
-                        Zgłoszenie #{{ $record->id }} <span class="badge badge-outline">{{ $record->state }}</span>
+                @php
+                    $requestTitle = $portalRequestTitles[$record->id] ?? '';
+                @endphp
+                <a class="portal-row" href="/portal/requests/{{ $record->id }}">
+                    <span class="min-w-0">
+                        <span class="block font-medium wrap-anywhere">{{ $requestTitle !== '' ? $requestTitle : 'Zgłoszenie #'.$record->id }}</span>
+                        <span class="block text-sm text-base-content/70">
+                            @if ($requestTitle !== '')Zgłoszenie #{{ $record->id }} · @endif{{ $record->created_at?->locale('pl')->isoFormat('D MMM YYYY') }}
+                        </span>
                     </span>
-                    @if (($portalRequestTitles[$record->id] ?? '') !== '')
-                        <span class="mt-1 block text-sm wrap-anywhere">{{ $portalRequestTitles[$record->id] }}</span>
-                    @endif
+                    @include('formaku::state', ['state' => $record->state, 'states' => $portalWorkflow ?? []])
                 </a>
             @empty
-                <p class="text-base-content/70">Brak zgłoszeń na tej stronie.</p>
+                <p class="border-t border-base-300 px-5 py-6 text-base-content/70">
+                    {{ $filtered ? 'Brak zgłoszeń pasujących do filtrów.' : 'Nie masz jeszcze zgłoszeń. Opisz sprawę w formularzu, a odpowiedź znajdziesz tutaj.' }}
+                </p>
             @endforelse
-            {{ $records->links() }}
+            @if ($records->hasPages())
+                <div class="border-t border-base-300 px-5 py-4">{{ $records->links() }}</div>
+            @endif
         </section>
         @endunless
         <form method="post" action="{{ $previewFormUrl ?? '/portal/requests' }}"
             @if ($portalAttachmentsEnabled ?? false) enctype="multipart/form-data" @endif
-            class="bg-base-100 p-6 border border-base-300 rounded-xl">
+            id="portal-new-request" class="panel-card scroll-mt-4 p-5 sm:p-6">
             @csrf
-            <h2 class="text-xl mb-5">Jak możemy pomóc?</h2>
+            <h2 class="mb-5 text-lg font-semibold">Jak możemy pomóc?</h2>
             @if ($errors->any())
                 <p role="alert" class="text-error mb-4">{{ $errors->first() }}</p>
             @endif
@@ -155,5 +174,6 @@
             @endif
             <button type="submit" class="btn btn-primary mt-1">{{ isset($previewFormUrl) ? 'Sprawdź próbne dane' : 'Wyślij zgłoszenie' }}</button>
         </form>
+    </div>
     </div>
 @endsection

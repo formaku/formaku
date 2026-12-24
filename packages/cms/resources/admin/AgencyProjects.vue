@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
     <p v-if="notice" class="alert alert-success" role="status">{{ notice }}</p>
     <form
       v-if="!current"
-      class="space-y-4 border border-base-300 rounded-box bg-base-100 p-5"
+      class="space-y-4 panel-card p-5"
       @submit.prevent="create"
     >
       <label class="block"
@@ -278,7 +278,7 @@ onBeforeUnmount(() => {
         {{ t("Wczytaj zapisaną wersję") }}
       </button>
       <template v-if="current.state === 'review' && edited">
-        <form class="space-y-4 border border-base-300 rounded-box bg-base-100 p-5" @submit.prevent="save">
+        <form class="space-y-4 panel-card p-5" @submit.prevent="save">
           <PortalPlanEditor v-model="edited" />
           <div class="flex flex-wrap gap-2">
             <button type="submit" class="btn" :disabled="busy || !modified">
@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
             </button>
           </div>
         </form>
-        <article v-if="preview" class="space-y-4 bg-base-100 border border-base-300 rounded-box p-5">
+        <article v-if="preview" class="space-y-4 panel-card p-5">
           <h2 class="text-xl">{{ edited.name }}</h2>
           <section v-for="(page, index) in edited.pages" :key="index" class="space-y-2">
             <h3 class="font-semibold">{{ page.title }}</h3>

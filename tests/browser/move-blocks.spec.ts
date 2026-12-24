@@ -49,14 +49,14 @@ test("move blocks between layouts and the page through publication", async ({
   await expect(destination.getByRole("option", { name: "1 · Kolumny", exact: true })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(firstBlock.getByLabel("title", { exact: true })).toHaveValue("Moved between layouts");
+  await expect(firstBlock.getByLabel("Nagłówek", { exact: true })).toHaveValue("Moved between layouts");
 
   await firstBlock.getByRole("button", trigger).click();
   await destination.selectOption({ label: "2 · Kontener" });
   await move.click();
   await expect(firstBlock).toHaveCount(0);
   await expect(rootContainer.getByRole("article", sections)).toHaveCount(2);
-  await expect(rootContainer.getByRole("article", sections).last().getByLabel("title", { exact: true }))
+  await expect(rootContainer.getByRole("article", sections).last().getByLabel("Nagłówek", { exact: true }))
     .toHaveValue("Moved between layouts");
 
   await rootContainer.locator(":scope > div:first-child").getByRole("button", trigger).click();
@@ -73,7 +73,7 @@ test("move blocks between layouts and the page through publication", async ({
   await move.click();
   await expect(roots).toHaveCount(3);
   await expect(nestedSections).toHaveCount(1);
-  await expect(roots.last().getByLabel("title", { exact: true })).toHaveValue("Moved to page level");
+  await expect(roots.last().getByLabel("Nagłówek", { exact: true })).toHaveValue("Moved to page level");
 
   const status = page.getByRole("status");
   await page.getByRole("button", { name: "Zapisz szkic" }).click();

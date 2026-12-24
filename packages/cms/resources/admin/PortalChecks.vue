@@ -53,7 +53,7 @@ async function check(launch: boolean = false) {
 }
 </script>
 <template>
-  <section class="space-y-4 rounded-box border border-base-300 bg-base-100 p-5">
+  <section class="space-y-4 panel-card p-5">
     <button class="btn" :disabled="busy" @click="check()">{{ t("Sprawdź portal") }}</button>
     <p v-if="error" role="alert" class="alert alert-error">{{ error }}</p>
     <template v-if="report">

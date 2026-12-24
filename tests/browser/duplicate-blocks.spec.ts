@@ -60,21 +60,21 @@ test("duplicate page blocks stay independent through saving and publication", as
   await expect(sourceChildren).toHaveCount(3);
   await expect(sourceChildren.nth(1)).toHaveAccessibleName("Kontener");
   await expect(sourceChildren.nth(2)).toHaveAccessibleName("Wezwanie do działania");
-  await expect(sourceContainers.nth(1).getByLabel("title", titleInput)).toHaveValue("Original nested section");
-  await sourceContainers.nth(1).getByLabel("title", titleInput).fill("Edited nested copy");
-  await expect(sourceContainers.first().getByLabel("title", titleInput)).toHaveValue("Original nested section");
+  await expect(sourceContainers.nth(1).getByLabel("Nagłówek", titleInput)).toHaveValue("Original nested section");
+  await sourceContainers.nth(1).getByLabel("Nagłówek", titleInput).fill("Edited nested copy");
+  await expect(sourceContainers.first().getByLabel("Nagłówek", titleInput)).toHaveValue("Original nested section");
 
   await source.getByRole("button", { name: "Powiel blok", exact: true })
     .and(source.locator(":scope > div:first-child button")).click();
   await expect(roots).toHaveCount(3);
-  await expect(roots.nth(2).getByLabel("title", titleInput)).toHaveValue("Following root");
+  await expect(roots.nth(2).getByLabel("Nagłówek", titleInput)).toHaveValue("Following root");
   const copy = roots.nth(1);
   const copyContainers = copy.getByRole("article", { name: "Kontener", exact: true });
-  await expect(copyContainers.nth(1).getByLabel("title", titleInput)).toHaveValue("Edited nested copy");
+  await expect(copyContainers.nth(1).getByLabel("Nagłówek", titleInput)).toHaveValue("Edited nested copy");
   await copy.getByLabel("Liczba kolumn").selectOption("2");
   await expect(source.getByLabel("Liczba kolumn")).toHaveValue("3");
-  await copyContainers.first().getByLabel("title", titleInput).fill("Edited root copy");
-  await expect(sourceContainers.first().getByLabel("title", titleInput)).toHaveValue("Original nested section");
+  await copyContainers.first().getByLabel("Nagłówek", titleInput).fill("Edited root copy");
+  await expect(sourceContainers.first().getByLabel("Nagłówek", titleInput)).toHaveValue("Original nested section");
 
   const status = page.getByRole("status");
   await page.getByRole("button", { name: "Zapisz szkic" }).click();

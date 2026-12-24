@@ -10,6 +10,8 @@ Route::middleware('web')->prefix(config('formaku.prefix'))->group(function(){
   require __DIR__.'/agency-packages.php';
   require __DIR__.'/agency-checks.php';
   Route::get('/bootstrap',[ApiController::class,'bootstrap']);Route::get('/collections',[ApiController::class,'collections']);
+  Route::get('/overview', [ApiController::class, 'overview']);
+  Route::get('/find', [ApiController::class, 'find']);
   Route::get('/extensions/resources/{key}', [PanelExtensionController::class, 'resource'])->where('key', Registry::PANEL_KEY_PATTERN);
   Route::post('/extensions/resources/{key}/actions/{action}', [PanelExtensionController::class, 'rowAction'])->where(['key' => Registry::PANEL_KEY_PATTERN, 'action' => Registry::PANEL_KEY_PATTERN]);
   Route::post('/extensions/actions/{key}', [PanelExtensionController::class, 'action'])->where('key', Registry::PANEL_KEY_PATTERN);

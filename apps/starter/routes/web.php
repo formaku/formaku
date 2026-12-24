@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\FormakuAccess;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -15,10 +16,10 @@ Route::get('/login', fn () => view('formaku::login'))->name('login');
 Route::post('/login', function (Request $r) {
     $d = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
     if (! Auth::attempt($d)) {
-        return back()->withErrors(['email' => 'Nieprawidłowe dane logowania.']);
+        return back()->withErrors(['email' => 'Nieprawidłowe dane logowania.'])->onlyInput('email');
     }$r->session()->regenerate();
 
-    return redirect()->intended(Auth::user()->role === 'client' ? '/portal' : '/formaku');
+    return redirect()->intended(FormakuAccess::allows(Auth::user(), 'work') ? '/formaku' : '/portal');
 })->middleware('throttle:10,1,login');
 Route::post('/logout', function (Request $r) {
     Auth::logout();
@@ -26,7 +27,7 @@ Route::post('/logout', function (Request $r) {
     $r->session()->regenerateToken();
 
     return redirect('/');
-});
+})->name('logout');
 
 Route::get('/register', function () {
     abort_unless(config('formaku.registration'), 404);

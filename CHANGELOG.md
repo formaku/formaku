@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- The panel has a new look with one grouped menu. **Build** and the other project tools are always in the menu of users who may build, so the switch between two modes is gone. On a phone the menu opens from a button.
+- The overview lists the records changed last and shows, for each collection, unpublished pages, newer drafts, scheduled pages and the number of records in each workflow state. The menu counts new requests and pages with a newer draft.
+- Search the panel with **⌘K** or **Ctrl K**. The search opens screens, collections and records from every collection the user can read, and starts a new record. **⌘S** or **Ctrl S** saves the draft.
+- The page editor keeps saving and publishing in view while you scroll. Sections can be folded, new sections are chosen from described tiles, the address is suggested from the title, and long text fields grow with the text.
+- Block fields have readable names, such as **Heading** instead of `title`. The cards block takes its collection from a list instead of a number.
+- The media library accepts several files at once and files dropped on it. Public images without a description are marked.
+- The panel has a dark theme, switched in the header and remembered by the browser, and a sign-out button. Published pages and the customer portal keep the theme of the site.
+- The customer portal shows requests by title with a readable state and date, highlights the shared reply and has a sign-out button. Sign-in, registration and password forms were redesigned with it.
+- After signing in, every account without access to the panel opens the portal. Earlier an account with the configured `customer` role was sent to the panel and saw a 403 error.
+- Clicking the text of a formatted text field no longer turns on bold.
+- The panel API has two new endpoints: `GET /formaku/api/v1/overview` and `GET /formaku/api/v1/find?label=…`. Both respect collection access and field permissions.
+- Workflow buttons in the panel carry the state key in `data-state`. Automated tests that looked for the key in the button text should use the attribute.
+- To show the sign-out button, a host application needs a `POST` route named `logout`. The starter now names its route.
+- No new migrations since alpha.84. Refresh the panel assets. Existing starter installations must copy the changes to `routes/web.php`.
+
 ## 0.1.0-alpha.84 — 2026-12-24
 
 - The starter builds password reset links from `APP_URL`. Earlier the link used the `Host` header of the request, so behind a proxy that forwards any host name a stranger could have a reset link sent that pointed to their own domain.
