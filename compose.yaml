@@ -7,6 +7,9 @@ services:
       dockerfile: docker/Dockerfile
     ports: ["127.0.0.1:8080:8080"]
     env_file: .env.docker
+    environment:
+      # The port is published on loopback only, so requests arrive from the host's reverse proxy.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges}
     volumes: ["uploads:/app/storage/app"]
     depends_on:
       database:

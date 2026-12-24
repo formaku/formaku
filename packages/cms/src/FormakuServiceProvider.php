@@ -2,6 +2,10 @@
 
 namespace Formaku\Cms;
 
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as BladeView;
@@ -27,6 +31,14 @@ class FormakuServiceProvider extends ServiceProvider
             $settings = $navigation->current();
             $view->with('siteNavigation', $settings);
             $view->with('siteBrandLogoUrl', $navigation->publicBrandLogoUrl($settings['brandLogoId']));
+        });
+        // A reset is how an owner recovers a taken over account, so it also ends the assistant connection.
+        Event::listen(function (PasswordReset $event): void {
+            $id = $event->user->getAuthIdentifier();
+            $owner = Auth::guard(config('formaku.guard'))->getProvider()?->retrieveById($id);
+            if ($owner !== null && $owner::class === $event->user::class) {
+                DB::table('formaku_assistants')->where('user_id', $id)->delete();
+            }
         });
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
         $this->loadRoutesFrom(__DIR__.'/../routes/assistant.php');
