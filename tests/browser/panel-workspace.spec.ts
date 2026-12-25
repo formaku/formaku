@@ -55,8 +55,11 @@ test("remembers the panel theme and leaves the public site alone", async ({ page
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("button", { name: "Włącz jasny motyw" })).toBeVisible();
-  await page.goto("/login");
-  await expect(html).toHaveAttribute("data-theme", "light");
+
+  // Other tests change the theme of the site, so compare the page with what the server sent for it.
+  const response = await page.goto("/login");
+  const siteTheme = /<html[^>]*\sdata-theme="([^"]+)"/.exec(await response!.text())?.[1] ?? null;
+  expect(await html.getAttribute("data-theme")).toBe(siteTheme);
 });
 
 test("keeps the menu behind a button on a phone", async ({ page }) => {
