@@ -118,6 +118,16 @@ The static project website and its bilingual documentation are maintained separa
 
 The pre-existing docs/commerce documents were preserved unchanged and remain outside this alpha implementation.
 
+## Alpha.85 verification — 2026-12-25
+
+- The [prerelease](https://github.com/formaku/formaku/releases/tag/v0.1.0-alpha.85) and [release workflow](https://github.com/formaku/formaku/actions/runs/51699020713) identify source commit `446dd6f1da8248298ff60f7e1307776caf24545a` and public image `ghcr.io/formaku/formaku@sha256:4ad1f102f427c7f4a6b0cc04610423a3c42aad72b439d03448070159dbb1fb0d`.
+- The release redesigns the panel, the customer portal and the sign-in forms, and adds the overview and search endpoints. Migrations and Composer requirements are unchanged.
+- [CI for that commit on `main`](https://github.com/formaku/formaku/actions/runs/51698220894) passed 234 PHP tests on each of PHP 8.4 and 8.5 with PostgreSQL 17 and MySQL 8.4, the panel build with the Composer archive check, the deployment controller tests and the Compose stack. The browser job passed 96 tests with 6 skipped in Chromium, Firefox and WebKit, and the agency acceptance spec.
+- An automated axe check for WCAG 2 A and AA rules found no violations on the main panel screens, the sign-in page and the portal, in the light theme at 1440 and 390 px and on the panel screens in the dark theme at 1440 px. It ran locally in Chrome before the release was prepared. It is not part of CI and does not replace a test with assistive technology.
+- The Composer archive built locally from the tagged commit is byte-identical to the published one, with SHA-256 `6c94b63372962c88cc6ca6dbd1be59351b9a83a05ba06d8b65684aa90b6dacc0`. Before the tag was pushed, an identical archive passed the installation check with `--check-missing-chunk`, `--check-missing-table` and `--check-doctor-json`.
+- The image index was read from GHCR without credentials. Its SHA-256 equals the published digest. The image configuration names version `0.1.0-alpha.85` and the tagged commit.
+- The [manual Compose test](https://github.com/formaku/formaku/actions/runs/51699506660) ran from the tag with the released image pulled by digest. The installation check, `formaku:doctor` and the HTTP endpoints passed. The controller reported `verified`, `mismatch` after stopping the scheduler, and `verified` after restarting it.
+
 ## Alpha.84 verification — 2026-12-24
 
 - The [prerelease](https://github.com/formaku/formaku/releases/tag/v0.1.0-alpha.84) and [release workflow](https://github.com/formaku/formaku/actions/runs/51674687982) identify source commit `b53a292bf0ec94b920b4e4c61a1683ba21691bb2` and public image `ghcr.io/formaku/formaku@sha256:41a106e8eec2ca4891f7c5957b9a519629251b68e5e094a743bb5bcce4ea0831`.
