@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.85 — 2026-12-25
+
 - The panel has a new look with one grouped menu. **Build** and the other project tools are always in the menu of users who may build, so the switch between two modes is gone. On a phone the menu opens from a button.
 - The overview lists the records changed last and shows, for each collection, unpublished pages, newer drafts, scheduled pages and the number of records in each workflow state. The menu counts new requests and pages with a newer draft.
 - Search the panel with **⌘K** or **Ctrl K**. The search opens screens, collections and records from every collection the user can read, and starts a new record. **⌘S** or **Ctrl S** saves the draft.
