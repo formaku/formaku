@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.86 — 2026-12-28
+
 - The sign-in, registration, password and e-mail confirmation pages are available in English. A link next to the heading switches the language, and Polish stays the default. The browser remembers the choice in the `formaku_locale` cookie, and the panel uses the same one, so both open in one language. A panel language chosen earlier is kept.
 - The menu and footer of public pages in other languages than Polish have English names for screen readers.
 - No new migrations since alpha.85. Refresh the panel assets. To show the sign-in and password messages in the chosen language, existing starter installations must copy the changes to `routes/web.php`.
