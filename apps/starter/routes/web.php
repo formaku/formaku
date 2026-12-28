@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Support\FormakuAccess;
+use Formaku\Cms\Services\AccountLanguage;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -16,7 +17,7 @@ Route::get('/login', fn () => view('formaku::login'))->name('login');
 Route::post('/login', function (Request $r) {
     $d = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
     if (! Auth::attempt($d)) {
-        return back()->withErrors(['email' => 'Nieprawidłowe dane logowania.'])->onlyInput('email');
+        return back()->withErrors(['email' => AccountLanguage::text('failed')])->onlyInput('email');
     }$r->session()->regenerate();
 
     return redirect()->intended(FormakuAccess::allows(Auth::user(), 'work') ? '/formaku' : '/portal');
@@ -53,14 +54,14 @@ Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $r) {
 Route::post('/email/verification-notification', function (Request $r) {
     $r->user()->sendEmailVerificationNotification();
 
-    return back()->with('status', 'Wysłano wiadomość weryfikacyjną.');
+    return back()->with('status', AccountLanguage::text('verification_sent'));
 })->middleware(['auth', 'throttle:6,1,send-verification'])->name('verification.send');
 Route::get('/forgot-password', fn () => view('formaku::password', ['reset' => false]))->name('password.request');
 Route::post('/forgot-password', function (Request $r) {
     $r->validate(['email' => 'required|email']);
     Password::sendResetLink($r->only('email'));
 
-    return back()->with('status', 'Jeśli konto istnieje, wysłaliśmy instrukcję.');
+    return back()->with('status', AccountLanguage::text('instructions_sent'));
 })->middleware('throttle:5,1,forgot-password')->name('password.email');
 Route::get('/reset-password/{token}', fn (string $token) => view('formaku::password', ['reset' => true, 'token' => $token]))->name('password.reset');
 Route::post('/reset-password', function (Request $r) {

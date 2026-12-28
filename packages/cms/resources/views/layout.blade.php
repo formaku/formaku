@@ -1,3 +1,4 @@
+@php($polish = preg_match('/\Apl(-|\z)/', $pageLanguage ?? 'pl') === 1)
 <!doctype html>
 <html lang="{{ $pageLanguage ?? 'pl' }}"@if ($siteNavigation['theme'] !== 'system') data-theme="{{ $siteNavigation['theme'] }}"@endif
 @if ($siteNavigation['accent'] !== 'formaku') data-accent="{{ $siteNavigation['accent'] }}"@endif>
@@ -27,7 +28,7 @@
             <a href="/" class="text-2xl font-semibold tracking-tight">formaku<span class="text-secondary">.</span></a>
         @endif
         @if ($siteNavigation['header'])
-            <nav class="min-w-0 max-w-full" aria-label="Menu główne">
+            <nav class="min-w-0 max-w-full" aria-label="{{ $polish ? 'Menu główne' : 'Main menu' }}">
                 <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                     @foreach ($siteNavigation['header'] as $link)
                         <li class="min-w-0"><a class="link link-hover wrap-anywhere" href="{{ $link['url'] }}">{{ $link['label'] }}</a></li>
@@ -43,7 +44,7 @@
                 <p class="whitespace-pre-line wrap-anywhere">{{ $siteNavigation['footerText'] }}</p>
             @endif
             @if ($siteNavigation['footer'])
-                <nav aria-label="Linki stopki">
+                <nav aria-label="{{ $polish ? 'Linki stopki' : 'Footer links' }}">
                     @foreach ($siteNavigation['footer'] as $link)
                         <a class="link link-hover wrap-anywhere" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
                     @endforeach

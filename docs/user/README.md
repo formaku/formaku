@@ -10,6 +10,8 @@ Od wydania `0.1.0-alpha.82` panel pokazuje menu i pulpit, gdy wczyta Twoje kolek
 
 Od wersji `0.1.0-alpha.16` wybierz **Polski** lub **English** w polu języka w nagłówku panelu. Przeglądarka zapamięta wybór. Treści, nazwy kolekcji i własne etykiety pól zachowają swój język.
 
+Od następnego wydania po `0.1.0-alpha.85` ten sam wybór jest na stronach logowania, rejestracji i zmiany hasła. Kliknij **English** lub **Polski** obok nagłówka formularza. Panel otworzy się w tym samym języku, a zmiana języka w panelu obejmie też stronę logowania. Portal klienta jest nadal po polsku.
+
 Od wydania `0.1.0-alpha.85` **Przegląd** pokazuje ostatnio zmieniane rekordy i to, co czeka w kolekcjach: nowe zgłoszenia, nowsze szkice, strony nieopublikowane i zaplanowane. Trzy kreski przy rekordzie oznaczają jego postęp. Pierwsza to początek, trzy pełne to publikacja albo ostatni stan procesu. Kolor miedziany oznacza, że coś czeka na Ciebie.
 
 W tym samym wydaniu panel ma wyszukiwarkę. Naciśnij **⌘K** (w systemach Windows i Linux **Ctrl K**), aby znaleźć ekran, kolekcję albo rekord lub dodać nowy rekord. W edytorze **⌘S** lub **Ctrl S** zapisuje szkic. Ikona księżyca w nagłówku włącza ciemny motyw panelu, a przeglądarka zapamięta wybór. Motyw opublikowanej witryny ustawiasz osobno w **Ustawieniach**. Na telefonie menu otwiera przycisk w lewym górnym rogu.
@@ -255,6 +257,8 @@ Starting with `0.1.0-alpha.27`, if you edit a saved draft while the panel refres
 Starting with `0.1.0-alpha.8`, add an image block, including inside a container or columns, and choose **Wybierz obraz** (Choose image). Pick a public image by filename and thumbnail. Browse up to 30 images per page. Cancel or press Escape to keep the current selection. Enter a caption, save the draft and preview the page.
 
 Starting with `0.1.0-alpha.16`, choose **Polski** or **English** in the panel header. The browser remembers the choice. Content, collection names, and custom field labels keep their original language.
+
+Starting with the next release after `0.1.0-alpha.85`, the sign-in, registration and password pages offer the same choice. Select **English** or **Polski** next to the form heading. The panel opens in that language, and changing the language in the panel also changes the sign-in page. The customer portal is still in Polish.
 
 Starting with `0.1.0-alpha.17`, a paired assistant can validate a draft made with built-in blocks before saving and return a link to its preview after saving. Open the link in a browser signed in to Formaku. The assistant can copy blocks from a template in the paired collection. When the installation exposes the public Commerce catalog, it can also read product names, current prices, and availability. Download the updated adapter from the panel to use the new tools.
 

@@ -3,6 +3,7 @@
 namespace Formaku\Cms;
 
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -26,6 +27,14 @@ class FormakuServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(self::MIGRATION_PATH);
         $this->loadViewsFrom(self::VIEW_PATH, 'formaku');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'formaku');
+        // The panel reads and writes this cookie in the browser.
+        EncryptCookies::except(Services\AccountLanguage::COOKIE);
+        View::composer(['formaku::login', 'formaku::register', 'formaku::password', 'formaku::verify'], function (BladeView $view): void {
+            Services\AccountLanguage::remember();
+            $language = Services\AccountLanguage::current();
+            $view->with(['pageLanguage' => $language, 'text' => trans('formaku::account', [], $language)]);
+        });
         View::composer('formaku::layout', function (BladeView $view): void {
             $navigation = $this->app->make(Services\SiteNavigation::class);
             $settings = $navigation->current();

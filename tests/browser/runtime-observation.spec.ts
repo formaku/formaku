@@ -123,6 +123,7 @@ test("reads historical runtime observations without starting a workflow", async 
   const polishPanel = page.getByRole("region", { name: "Obserwacja runtime" });
   await expect(polishPanel.getByRole("link", { name: "Otwórz workflow odczytu runtime" })).toHaveAttribute("href", workflowUrl);
   await expect(polishPanel).toContainText("uruchom nowy odczyt na gałęzi main");
+  await page.getByRole("combobox", { name: "Język panelu" }).selectOption("en");
   configured = false;
   await page.reload();
   await releases.click();

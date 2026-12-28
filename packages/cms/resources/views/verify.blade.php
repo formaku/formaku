@@ -1,16 +1,16 @@
-@extends('formaku::layout', ['title' => 'Potwierdź adres e-mail'])
+@extends('formaku::layout', ['title' => $text['confirm_email']])
 
 @section('content')
     <div class="portal auth-card panel-card">
-        <h1 class="text-2xl font-semibold tracking-tight">Potwierdź adres e-mail</h1>
-        <p>Otwórz odnośnik w wiadomości, aby aktywować konto.</p>
+        @include('formaku::account-heading', ['heading' => $text['confirm_email']])
+        <p>{{ $text['confirm_email_intro'] }}</p>
         @if (session('status'))
             <p role="status" class="text-success">{{ session('status') }}</p>
         @endif
         <div class="flex flex-wrap gap-2">
             <form method="post" action="/email/verification-notification">
                 @csrf
-                <button class="btn btn-primary">Wyślij wiadomość ponownie</button>
+                <button class="btn btn-primary">{{ $text['send_again'] }}</button>
             </form>
             @include('formaku::logout')
         </div>
