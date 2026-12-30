@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Groundwork for offers on customer requests: three new tables, their models and `OfferCalculator`, which works out net, discount, VAT per rate and gross in integer minor units. Nothing in the panel, the portal or the API uses them yet.
+- One new migration adds `formaku_offers`, `formaku_offer_versions` and `formaku_offer_decisions`. Existing tables stay unchanged. `formaku:doctor` checks the new tables.
+
 ## 0.1.0-alpha.86 — 2026-12-28
 
 - The sign-in, registration, password and e-mail confirmation pages are available in English. A link next to the heading switches the language, and Polish stays the default. The browser remembers the choice in the `formaku_locale` cookie, and the panel uses the same one, so both open in one language. A panel language chosen earlier is kept.
