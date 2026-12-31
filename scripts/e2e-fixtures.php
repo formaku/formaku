@@ -70,6 +70,22 @@ DB::transaction(function () use ($user) {
     $records->transition($closed, $closed->version, 'closed', $user->id, null);
 });
 
+// The keyboard test of each browser project renames the record named after that project.
+DB::transaction(function () use ($user) {
+    $collection = Collection::firstOrCreate(['key' => 'keyboard_records'], [
+        'name' => 'Shortcut records',
+        'kind' => 'data',
+        'definition' => ['fields' => [['key' => 'name', 'label' => 'Nazwa', 'type' => 'text']]],
+    ]);
+    if (Record::where('collection_id', $collection->id)->exists()) {
+        return;
+    }
+
+    foreach (['chromium', 'firefox', 'webkit'] as $project) {
+        app(RecordService::class)->save($collection, null, ['name' => 'Keyboard '.$project], 0, $user->id);
+    }
+});
+
 // The row action test of each browser project changes the row named after that project.
 if (! Schema::hasTable('qa_row_items')) {
     Schema::create('qa_row_items', function (Blueprint $table): void {
